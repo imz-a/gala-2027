@@ -92,7 +92,8 @@ python -m http.server 8080 --bind 127.0.0.1
 
 - GitHub 仓库：<https://github.com/imz-a/gala-2027>（公开）
 - GitHub Pages：`main` 分支根目录，访问 <https://imz-a.github.io/gala-2027/>
-- 所有音频、封面、小游戏都在仓库里，全部使用相对路径，**不依赖任何外部 CDN**，联网打开 GitHub Pages 就能用。
+- 所有音频、封面、小游戏都在仓库里，全部使用相对路径，联网打开 GitHub Pages 就能用。
+- 如果现场网络访问 GitHub Pages 大文件很慢，伴奏 6 秒内没拿到数据会自动切到镜像源（`ghfast.top` → `gcore.jsdelivr.net` → `gh-proxy.com`）；本地文件或离线时不会触发。
 - 页面打开后会在空闲时于**后台预加载**两个嵌入的小游戏（含童年照相馆的字库与示例照片），轮到环节时点按钮即可秒进。
 - **现场强烈建议离线运行**：提前在 GitHub 仓库页点 `Code → Download ZIP` 把整包下载到教室电脑并解压，直接双击 `index.html` 用 Edge 打开（或放在 U 盘里带走），不依赖现场网速。
 

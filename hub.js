@@ -104,6 +104,14 @@
     return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
   }
 
+  // 线上访问时，个别网络访问 GitHub Pages 的大文件会很慢甚至卡住：
+  // 如果 6 秒内还没拿到可播放的数据，就自动切到镜像源（本地/离线时不会触发）
+  const AUDIO_MIRRORS = [
+    'https://ghfast.top/https://raw.githubusercontent.com/imz-a/gala-2027/main/',
+    'https://gcore.jsdelivr.net/gh/imz-a/gala-2027@main/',
+    'https://gh-proxy.com/https://raw.githubusercontent.com/imz-a/gala-2027/main/'
+  ];
+
   const players = Array.from(document.querySelectorAll('.player'));
   players.forEach(function (player) {
     const audio = player.querySelector('audio');
@@ -112,7 +120,37 @@
     const durEl = player.querySelector('.t-dur');
     const playBtn = player.querySelector('.play-btn');
     const replayBtn = player.querySelector('.replay-btn');
+    const localSrc = audio.getAttribute('src');
     let seeking = false;
+    let srcStep = -1;      // -1 = 本地相对路径；0.. = 镜像下标
+    let watchdog = 0;
+
+    function clearWatchdog() {
+      if (watchdog) { clearTimeout(watchdog); watchdog = 0; }
+    }
+    function armWatchdog(ms, wantPlay) {
+      clearWatchdog();
+      watchdog = setTimeout(function () {
+        watchdog = 0;
+        if (audio.readyState >= 3) return;        // 已有可播放数据
+        if (audio.currentTime > 0.05) return;     // 已经在播了
+        switchSource(wantPlay);
+      }, ms);
+    }
+    function switchSource(wantPlay) {
+      clearWatchdog();
+      if (srcStep + 1 >= AUDIO_MIRRORS.length) return;
+      srcStep += 1;
+      audio.src = AUDIO_MIRRORS[srcStep] + localSrc;
+      try { audio.load(); } catch (e) {}
+      if (wantPlay) {
+        const p = audio.play();
+        if (p && p.catch) p.catch(function () {});
+      }
+      armWatchdog(8000, wantPlay);
+    }
+    audio.addEventListener('canplay', clearWatchdog);
+    audio.addEventListener('loadeddata', clearWatchdog);
 
     function syncDur() {
       if (isFinite(audio.duration) && audio.duration > 0) {
@@ -128,6 +166,7 @@
       curEl.textContent = fmt(audio.currentTime);
     }
     function resetPlayer() {
+      clearWatchdog();
       audio.pause();
       try { audio.currentTime = 0; } catch (e) {}
       player.classList.remove('playing');
@@ -162,7 +201,11 @@
     });
     audio.addEventListener('durationchange', syncDur);
     audio.addEventListener('error', function () {
-      durEl.textContent = '--:--';
+      if (audio.currentTime < 0.05 && srcStep + 1 < AUDIO_MIRRORS.length) {
+        switchSource(!audio.paused);
+      } else {
+        durEl.textContent = '--:--';
+      }
     });
 
     playBtn.addEventListener('click', function () {
@@ -170,6 +213,7 @@
         syncDur();
         const p = audio.play();
         if (p && p.catch) p.catch(function () { player.classList.remove('playing'); });
+        if (audio.readyState < 3) armWatchdog(6000, true);
       } else {
         audio.pause();
       }
@@ -180,6 +224,7 @@
       syncDur();
       const p = audio.play();
       if (p && p.catch) p.catch(function () {});
+      if (audio.readyState < 3) armWatchdog(6000, true);
     });
     seek.addEventListener('pointerdown', function () { seeking = true; });
     seek.addEventListener('input', function () {
@@ -197,6 +242,7 @@
     seek.addEventListener('touchend', endSeek);
 
     player._reset = resetPlayer;
+    player._arm = armWatchdog;
   });
 
   function pauseAllAudio(reset) {
@@ -300,6 +346,8 @@
         a.preload = 'auto';
         try { a.load(); } catch (e) {}
       }
+      const pl = a.closest('.player');
+      if (pl && pl._arm) pl._arm(5000, false);
     });
   }
 
