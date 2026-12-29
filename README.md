@@ -92,13 +92,9 @@ python -m http.server 8080 --bind 127.0.0.1
 
 - GitHub 仓库：<https://github.com/imz-a/gala-2027>（公开）
 - GitHub Pages：`main` 分支根目录，访问 <https://imz-a.github.io/gala-2027/>
-- **封面与 6 首伴奏优先走 jsDelivr CDN**（`https://cdn.jsdelivr.net/gh/imz-a/gala-2027@main/...`），每个文件都带了本地相对路径作为回退——
-  - 音频用双 `<source>`：CDN 加载失败时浏览器自动改读仓库内本地 mp3；
-  - 封面 `onerror` 时自动换回 `assets/covers/` 本地图；
-  - 猜歌小游戏与童年照相馆的文件都在仓库里，不依赖外部服务。
+- 所有音频、封面、小游戏都在仓库里，全部使用相对路径，**不依赖任何外部 CDN**，联网打开 GitHub Pages 就能用。
 - 页面打开后会在空闲时于**后台预加载**两个嵌入的小游戏（含童年照相馆的字库与示例照片），轮到环节时点按钮即可秒进。
-- 所以整套站点整包下载后也能离线使用（离线时 CDN 不可达会自动回退到本地文件）。
-- 如果替换了伴奏/封面同名文件，jsDelivr 对 `@main` 可能还缓存旧版，可在浏览器打开 `https://purge.jsdelivr.net/gh/imz-a/gala-2027@main/` 清一下缓存，或把链接里的 `@main` 改成最新 commit 号。
+- **现场强烈建议离线运行**：提前在 GitHub 仓库页点 `Code → Download ZIP` 把整包下载到教室电脑并解压，直接双击 `index.html` 用 Edge 打开（或放在 U 盘里带走），不依赖现场网速。
 
 ## 待办 / 说明
 
