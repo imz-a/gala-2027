@@ -210,6 +210,21 @@
   }
 
   /* ---------------- 嵌入游戏 ---------------- */
+  // 统一走 warmFrame：可以提前在后台把游戏页加载好，进入环节时秒开、没有切页感
+  function warmFrame(layer, frame) {
+    const gen = (frame._gen = (frame._gen || 0) + 1);
+    frame.dataset.loaded = '1';
+    layer.classList.remove('ready');
+    frame.addEventListener('load', function () {
+      if (frame._gen === gen) layer.classList.add('ready');
+    }, { once: true });
+    frame.src = frame.dataset.src;
+    // 兜底：网络慢时最多等 12 秒后直接显示
+    setTimeout(function () {
+      if (frame._gen === gen && frame.dataset.loaded) layer.classList.add('ready');
+    }, 12000);
+  }
+
   function openGame(name) {
     const slide = slides.find(function (s) { return s.dataset.id === name; });
     if (!slide) return;
@@ -217,16 +232,8 @@
     const frame = layer.querySelector('.game-frame');
     pauseAllAudio(true);
     if (!frame.dataset.loaded) {
-      frame.dataset.loaded = '1';
-      frame.addEventListener('load', function () {
-        layer.classList.add('ready');
-      }, { once: true });
-      frame.src = frame.dataset.src;
-      // 兜底：网络慢时最多等 9 秒后直接显示
-      setTimeout(function () {
-        if (frame.dataset.loaded) layer.classList.add('ready');
-      }, 9000);
-    } else {
+      warmFrame(layer, frame);
+    } else if (layer.classList.contains('ready')) {
       layer.classList.add('ready');
     }
     slide.classList.add('in-game');
@@ -243,8 +250,9 @@
       if (reset && gameName === 'guess') {
         // 猜歌站用 Audio 对象播放，离开时重置 iframe 以确保声音立刻停止
         const frame = layer.querySelector('.game-frame');
+        frame._gen = (frame._gen || 0) + 1;
         frame.src = 'about:blank';
-        frame.dataset.loaded = '';
+        delete frame.dataset.loaded;
         layer.classList.remove('ready');
       }
     }
@@ -252,6 +260,16 @@
     gameName = null;
     gameSlide = null;
   }
+
+  // 页面空闲后在后台预加载两个小游戏（字库、示例照片、曲库页面），轮到环节时秒进
+  function warmGames() {
+    document.querySelectorAll('.game-layer').forEach(function (layer) {
+      const frame = layer.querySelector('.game-frame');
+      if (frame && !frame.dataset.loaded && frame.dataset.src) warmFrame(layer, frame);
+    });
+  }
+  if (window.requestIdleCallback) requestIdleCallback(warmGames, { timeout: 2500 });
+  else setTimeout(warmGames, 1500);
 
   document.querySelectorAll('[data-open-game]').forEach(function (btn) {
     btn.addEventListener('click', function () {
