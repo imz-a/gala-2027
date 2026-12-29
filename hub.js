@@ -1,0 +1,453 @@
+/* ============================================================
+   高三（10）班 · 2027 元旦联欢会 —— 流程主持台脚本
+   ============================================================ */
+(function () {
+  'use strict';
+
+  const STAGE_W = 1280;
+  const STAGE_H = 720;
+
+  const stage = document.getElementById('stage');
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+
+  const btnPrev = document.getElementById('btn-prev');
+  const btnNext = document.getElementById('btn-next');
+  const btnDir = document.getElementById('btn-dir');
+  const btnExit = document.getElementById('btn-exit');
+  const btnFs = document.getElementById('btn-fs');
+  const pageNum = document.getElementById('page-num');
+  const progressFill = document.getElementById('progress-fill');
+  const dirEl = document.getElementById('dir');
+  const dirGrid = document.getElementById('dir-grid');
+  const dirClose = document.getElementById('dir-close');
+
+  let cur = 0;
+  let leaveTimer = null;
+  let dirOpen = false;
+  let gameName = null;      // 当前打开的游戏：'guess' | 'photo' | null
+  let gameSlide = null;
+
+  /* ---------------- 舞台缩放 ---------------- */
+  function fitStage() {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const scale = Math.min(vw / STAGE_W, vh / STAGE_H);
+    stage.style.transform = 'translate(-50%, -50%) scale(' + scale + ')';
+  }
+  window.addEventListener('resize', fitStage);
+  window.addEventListener('orientationchange', fitStage);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', fitStage);
+  fitStage();
+
+  /* ---------------- 目录生成 ---------------- */
+  const counter = { song: 0, game: 0 };
+  slides.forEach(function (s) {
+    if (s.dataset.dir === '0') return;
+    const type = s.dataset.type;
+    let icon = '';
+    if (type === 'song') { counter.song += 1; icon = String(counter.song).padStart(2, '0'); }
+    else if (type === 'game') { counter.game += 1; icon = String(counter.game).padStart(2, '0'); }
+    else if (type === 'opening') icon = '始';
+    else if (type === 'ending') icon = '终';
+    else if (type === 'magic') icon = '魔';
+
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'dir-item';
+    b.dataset.go = s.dataset.id;
+    b.dataset.type = type;
+    b.innerHTML =
+      '<span class="dir-icon">' + icon + '</span>' +
+      '<span class="dir-info"><span class="dir-name"></span><span class="dir-meta"></span></span>' +
+      '<span class="dir-kind"></span>';
+    b.querySelector('.dir-name').textContent = s.dataset.title || '';
+    b.querySelector('.dir-meta').textContent = s.dataset.meta || '';
+    b.querySelector('.dir-kind').textContent = s.dataset.kind || '';
+    b.addEventListener('click', function () {
+      closeDir();
+      goToId(s.dataset.id);
+    });
+    dirGrid.appendChild(b);
+  });
+
+  function markDirCurrent() {
+    const id = slides[cur].dataset.id;
+    dirGrid.querySelectorAll('.dir-item').forEach(function (el) {
+      el.classList.toggle('current', el.dataset.go === id);
+    });
+  }
+
+  /* ---------------- 目录开关 ---------------- */
+  function openDir() {
+    if (dirOpen) return;
+    dirOpen = true;
+    markDirCurrent();
+    dirEl.hidden = false;
+    dirGrid.scrollTop = 0;
+  }
+  function closeDir() {
+    if (!dirOpen) return;
+    dirOpen = false;
+    dirEl.hidden = true;
+  }
+  btnDir.addEventListener('click', openDir);
+  dirClose.addEventListener('click', closeDir);
+  dirEl.addEventListener('click', function (e) {
+    if (e.target === dirEl) closeDir();
+  });
+
+  /* ---------------- 音频 ---------------- */
+  function fmt(sec) {
+    if (!isFinite(sec) || sec < 0) return '--:--';
+    const s = Math.round(sec);
+    return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  }
+
+  const players = Array.from(document.querySelectorAll('.player'));
+  players.forEach(function (player) {
+    const audio = player.querySelector('audio');
+    const seek = player.querySelector('.seek');
+    const curEl = player.querySelector('.t-cur');
+    const durEl = player.querySelector('.t-dur');
+    const playBtn = player.querySelector('.play-btn');
+    const replayBtn = player.querySelector('.replay-btn');
+    let seeking = false;
+
+    function syncDur() {
+      if (isFinite(audio.duration) && audio.duration > 0) {
+        durEl.textContent = fmt(audio.duration);
+      }
+    }
+    function paint() {
+      const d = audio.duration;
+      const ratio = (isFinite(d) && d > 0) ? Math.min(1, audio.currentTime / d) : 0;
+      const p = (ratio * 1000);
+      seek.value = String(Math.round(p));
+      seek.style.setProperty('--p', (ratio * 100).toFixed(2) + '%');
+      curEl.textContent = fmt(audio.currentTime);
+    }
+    function resetPlayer() {
+      audio.pause();
+      try { audio.currentTime = 0; } catch (e) {}
+      player.classList.remove('playing');
+      seek.value = '0';
+      seek.style.setProperty('--p', '0%');
+      curEl.textContent = '0:00';
+    }
+
+    audio.addEventListener('loadedmetadata', function () {
+      syncDur();
+      paint();
+    });
+    if (audio.readyState >= 1) { syncDur(); paint(); }
+
+    audio.addEventListener('play', function () {
+      // 同一时间只放一个伴奏
+      document.querySelectorAll('audio').forEach(function (a) {
+        if (a !== audio && !a.paused) a.pause();
+      });
+      player.classList.add('playing');
+    });
+    audio.addEventListener('pause', function () {
+      player.classList.remove('playing');
+    });
+    audio.addEventListener('ended', function () {
+      player.classList.remove('playing');
+      try { audio.currentTime = 0; } catch (e) {}
+      paint();
+    });
+    audio.addEventListener('timeupdate', function () {
+      if (!seeking) paint();
+    });
+    audio.addEventListener('durationchange', syncDur);
+    audio.addEventListener('error', function () {
+      durEl.textContent = '--:--';
+    });
+
+    playBtn.addEventListener('click', function () {
+      if (audio.paused) {
+        syncDur();
+        const p = audio.play();
+        if (p && p.catch) p.catch(function () { player.classList.remove('playing'); });
+      } else {
+        audio.pause();
+      }
+    });
+    replayBtn.addEventListener('click', function () {
+      try { audio.currentTime = 0; } catch (e) {}
+      paint();
+      syncDur();
+      const p = audio.play();
+      if (p && p.catch) p.catch(function () {});
+    });
+    seek.addEventListener('pointerdown', function () { seeking = true; });
+    seek.addEventListener('input', function () {
+      const d = audio.duration;
+      if (isFinite(d) && d > 0) {
+        audio.currentTime = (Number(seek.value) / 1000) * d;
+        seek.style.setProperty('--p', ((Number(seek.value) / 1000) * 100).toFixed(2) + '%');
+        curEl.textContent = fmt(audio.currentTime);
+      }
+    });
+    function endSeek() { seeking = false; }
+    seek.addEventListener('pointerup', endSeek);
+    seek.addEventListener('pointercancel', endSeek);
+    seek.addEventListener('change', endSeek);
+    seek.addEventListener('touchend', endSeek);
+
+    player._reset = resetPlayer;
+  });
+
+  function pauseAllAudio(reset) {
+    players.forEach(function (p) {
+      if (reset && p._reset) p._reset();
+      else {
+        const a = p.querySelector('audio');
+        if (a && !a.paused) a.pause();
+      }
+    });
+  }
+
+  /* ---------------- 嵌入游戏 ---------------- */
+  function openGame(name) {
+    const slide = slides.find(function (s) { return s.dataset.id === name; });
+    if (!slide) return;
+    const layer = slide.querySelector('.game-layer');
+    const frame = layer.querySelector('.game-frame');
+    pauseAllAudio(true);
+    if (!frame.dataset.loaded) {
+      frame.dataset.loaded = '1';
+      frame.addEventListener('load', function () {
+        layer.classList.add('ready');
+      }, { once: true });
+      frame.src = frame.dataset.src;
+      // 兜底：网络慢时最多等 9 秒后直接显示
+      setTimeout(function () {
+        if (frame.dataset.loaded) layer.classList.add('ready');
+      }, 9000);
+    } else {
+      layer.classList.add('ready');
+    }
+    slide.classList.add('in-game');
+    stage.classList.add('game-mode');
+    gameName = name;
+    gameSlide = slide;
+  }
+
+  function closeGame(reset) {
+    if (!gameName) return;
+    if (gameSlide) {
+      gameSlide.classList.remove('in-game');
+      const layer = gameSlide.querySelector('.game-layer');
+      if (reset && gameName === 'guess') {
+        // 猜歌站用 Audio 对象播放，离开时重置 iframe 以确保声音立刻停止
+        const frame = layer.querySelector('.game-frame');
+        frame.src = 'about:blank';
+        frame.dataset.loaded = '';
+        layer.classList.remove('ready');
+      }
+    }
+    stage.classList.remove('game-mode');
+    gameName = null;
+    gameSlide = null;
+  }
+
+  document.querySelectorAll('[data-open-game]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      openGame(btn.dataset.openGame);
+    });
+  });
+  btnExit.addEventListener('click', function () {
+    closeGame(true);
+  });
+
+  /* ---------------- 翻页 ---------------- */
+  function updateChrome() {
+    const s = slides[cur];
+    pageNum.textContent = (cur + 1) + ' / ' + total;
+    progressFill.style.width = (((cur + 1) / total) * 100) + '%';
+    btnPrev.disabled = cur === 0;
+    btnNext.disabled = cur === total - 1;
+    if (history.replaceState) {
+      const hash = s.dataset.id === 'cover' ? location.pathname + location.search : '#' + s.dataset.id;
+      history.replaceState(null, '', hash);
+    }
+    document.title = (s.dataset.title ? s.dataset.title + ' · ' : '') + '高三（10）班 · 2027 元旦联欢会';
+  }
+
+  function preloadSlideAudio(s) {
+    s.querySelectorAll('audio').forEach(function (a) {
+      if (a.preload !== 'auto') {
+        a.preload = 'auto';
+        try { a.load(); } catch (e) {}
+      }
+    });
+  }
+
+  function goTo(newIndex, dir) {
+    if (newIndex < 0 || newIndex >= total || newIndex === cur) return;
+    if (gameName) closeGame(true);
+    pauseAllAudio(true);
+
+    const old = slides[cur];
+    const next = slides[newIndex];
+    if (dir === undefined) dir = newIndex > cur ? 1 : -1;
+
+    if (leaveTimer) clearTimeout(leaveTimer);
+    slides.forEach(function (s) {
+      if (s !== next) s.classList.remove('leave-left', 'leave-right', 'pre-left', 'pre-right');
+    });
+
+    old.classList.remove('active');
+    old.classList.add(dir > 0 ? 'leave-left' : 'leave-right');
+    leaveTimer = setTimeout(function () {
+      old.classList.remove('leave-left', 'leave-right');
+    }, 640);
+
+    next.classList.add(dir > 0 ? 'pre-right' : 'pre-left');
+    // 重置内层动画，保证每次进入都重播
+    next.classList.remove('active');
+    void next.offsetWidth;
+    next.classList.add('active');
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        next.classList.remove('pre-right', 'pre-left');
+      });
+    });
+
+    cur = newIndex;
+    updateChrome();
+    preloadSlideAudio(next);
+  }
+
+  function goToId(id) {
+    const idx = slides.findIndex(function (s) { return s.dataset.id === id; });
+    if (idx < 0) return;
+    if (idx === cur) {
+      // 若当前在游戏内，先退出
+      if (gameName) closeGame(true);
+      return;
+    }
+    goTo(idx);
+  }
+
+  btnPrev.addEventListener('click', function () { goTo(cur - 1); });
+  btnNext.addEventListener('click', function () {
+    if (gameName) closeGame(true);
+    goTo(cur + 1);
+  });
+
+  document.querySelectorAll('[data-go]').forEach(function (el) {
+    el.addEventListener('click', function (e) {
+      e.preventDefault();
+      const id = el.dataset.go;
+      if (dirOpen) closeDir();
+      goToId(id);
+    });
+  });
+  document.querySelectorAll('[data-action="dir"]').forEach(function (el) {
+    el.addEventListener('click', openDir);
+  });
+
+  /* ---------------- 手势：触屏滑动 / 鼠标拖拽 ---------------- */
+  const NO_SWIPE = 'button, a, input, textarea, select, iframe, audio, .game-layer, #dir, #dock, #topbar, .player, .seek';
+  let tracking = false;
+  let sx = 0, sy = 0, st = 0, moved = false;
+
+  stage.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (!e.isPrimary) return;
+    if (dirOpen) return;
+    if (e.target.closest && e.target.closest(NO_SWIPE)) return;
+    tracking = true; moved = false;
+    sx = e.clientX; sy = e.clientY; st = Date.now();
+  });
+
+  stage.addEventListener('pointermove', function (e) {
+    if (!tracking) return;
+    if (Math.abs(e.clientX - sx) > 8 || Math.abs(e.clientY - sy) > 8) moved = true;
+  });
+
+  function endSwipe(e) {
+    if (!tracking) return;
+    tracking = false;
+    if (!moved) return;
+    const dx = e.clientX - sx;
+    const dy = e.clientY - sy;
+    const dt = Date.now() - st;
+    if (dt > 1200) return;
+    if (Math.abs(dx) < 64) return;
+    if (Math.abs(dx) < Math.abs(dy) * 1.25) return;
+    if (gameName) return;
+    if (dx < 0) goTo(cur + 1);
+    else goTo(cur - 1);
+  }
+  stage.addEventListener('pointerup', endSwipe);
+  stage.addEventListener('pointercancel', function () { tracking = false; });
+
+  /* ---------------- 全屏 ---------------- */
+  function isFs() {
+    return !!(document.fullscreenElement || document.webkitFullscreenElement);
+  }
+  function syncFs() {
+    btnFs.classList.toggle('on', isFs());
+    btnFs.setAttribute('aria-label', isFs() ? '退出全屏' : '全屏');
+  }
+  btnFs.addEventListener('click', function () {
+    if (isFs()) {
+      (document.exitFullscreen || document.webkitExitFullscreen || function () {}).call(document);
+    } else {
+      const el = document.documentElement;
+      const req = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (req) {
+        const p = req.call(el);
+        if (p && p.catch) p.catch(function () {});
+      }
+    }
+  });
+  document.addEventListener('fullscreenchange', syncFs);
+  document.addEventListener('webkitfullscreenchange', syncFs);
+
+  /* ---------------- 键盘（有键盘时也可用） ---------------- */
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      if (dirOpen) { closeDir(); return; }
+      if (gameName) { closeGame(true); return; }
+      return;
+    }
+    if (dirOpen) return;
+    if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+    if (gameName) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); goTo(cur + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); goTo(cur - 1); }
+    else if (e.key === 'Home') { e.preventDefault(); goToId('cover'); }
+    else if (e.key === 'End') { e.preventDefault(); goToId('ending'); }
+  });
+
+  // 支持手动改地址栏 hash 直达（也便于分享某一页）
+  window.addEventListener('hashchange', function () {
+    const id = location.hash.replace('#', '');
+    if (!id) return;
+    const idx = slides.findIndex(function (s) { return s.dataset.id === id; });
+    if (idx >= 0 && idx !== cur) {
+      if (dirOpen) closeDir();
+      goTo(idx);
+    }
+  });
+
+  /* ---------------- 初始化：支持 #slide-id 直达 ---------------- */
+  (function init() {
+    const hash = location.hash.replace('#', '');
+    const idx = hash ? slides.findIndex(function (s) { return s.dataset.id === hash; }) : 0;
+    if (idx > 0) {
+      slides[0].classList.remove('active');
+      slides[idx].classList.add('active');
+      cur = idx;
+      preloadSlideAudio(slides[idx]);
+    }
+    updateChrome();
+    syncFs();
+  })();
+
+})();

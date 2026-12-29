@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>高三（10）班 · 2027 元旦联欢会</title>
+<meta name="description" content="高三（10）班 2027 元旦联欢会 · 节目与游戏流程主持台">
+<meta name="theme-color" content="#F8F6EF">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="hub.css">
+</head>
+<body>
+<div id="viewport">
+  <div id="stage">
+
+    <!-- 背景装饰 -->
+    <div class="bg" aria-hidden="true">
+      <span class="blob b1"></span>
+      <span class="blob b2"></span>
+      <span class="blob b3"></span>
+      <span class="grain"></span>
+    </div>
+
+    <!-- 顶部：品牌 + 快捷按钮 -->
+    <header id="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span class="brand-text">高三（10）班 · 2027 元旦联欢会</span>
+      </div>
+      <div class="top-actions">
+        <button class="chip-btn" id="btn-magic" type="button" data-go="magic" title="随时插播魔术">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19h14M7 19l8.5-12a2 2 0 0 1 3 2.6L10 19"/><path d="M4.6 8.2l.9-.4.4-.9.4.9.9.4-.9.4-.4.9-.4-.9zM16.2 4.4l.7-.3.3-.7.3.7.7.3-.7.3-.3.7-.3-.7z"/></svg>
+          <span>魔术插播</span>
+        </button>
+        <button class="chip-btn icon-only" id="btn-fs" type="button" title="全屏 / 退出全屏" aria-label="全屏">
+          <svg class="ico-fs-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+          <svg class="ico-fs-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- 进度线 -->
+    <div id="progress"><i id="progress-fill"></i></div>
+
+    <main id="deck">
+
+      <!-- ============ 封面 ============ -->
+      <section class="slide cover active" data-id="cover" data-dir="0" aria-label="封面">
+        <span class="cover-ghost" aria-hidden="true">2027</span>
+        <div class="cover-inner">
+          <div class="anim"><span class="eyebrow center">高三（10）班</span></div>
+          <h1 class="cover-title anim" style="--d:.06s">2027 <span class="accent">元旦</span>联欢会</h1>
+          <p class="cover-sub anim" style="--d:.12s">节目与游戏 · 流程主持台</p>
+          <div class="cover-pills anim" style="--d:.18s">
+            <span class="pill"><i class="dot mint"></i>7 个节目</span>
+            <span class="pill"><i class="dot sky"></i>5 个游戏</span>
+            <span class="pill"><i class="dot peach"></i>约 1 小时 33 分</span>
+          </div>
+          <div class="cover-actions anim" style="--d:.24s">
+            <button class="btn primary big" type="button" data-go="opening">
+              开始
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+            </button>
+            <button class="btn ghost big" type="button" data-action="dir">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/></svg>
+              节目目录
+            </button>
+          </div>
+          <p class="cover-hint anim" style="--d:.3s">左右滑动翻页 · 随时点「目录」跳转任意环节</p>
+        </div>
+        <div class="cover-deco" aria-hidden="true">
+          <span class="float-tag t1"><i class="dot mint"></i>♪ 素颜</span>
+          <span class="float-tag t2"><i class="dot sky"></i>★ 超级魔术</span>
+          <span class="float-tag t3"><i class="dot peach"></i>◆ 谁是卧底</span>
+          <span class="float-tag t4"><i class="dot mint"></i>♫ 琵琶行</span>
+          <span class="ring r1"></span>
+          <span class="ring r2"></span>
+        </div>
+      </section>
+
+      <!-- ============ 开场 ============ -->
+      <section class="slide opening" data-id="opening" data-type="opening" data-kind="开场" data-title="开场 · 今晚流程" data-meta="流程速览">
+        <div class="slide-inner">
+          <div class="head anim">
+            <span class="eyebrow">OPENING · 开场</span>
+            <h2 class="slide-title">今晚，一起跨年</h2>
+            <p class="slide-lead">高三（10）班 2027 元旦联欢会 · 共 12 个环节，点击任意一项可直接跳转</p>
+          </div>
+          <div class="agenda-grid">
+            <div class="agenda-col anim" style="--d:.08s">
+              <h3 class="agenda-head"><span class="tag mint">节目</span><b>7 个</b><small>约 33 分钟</small></h3>
+              <div class="agenda-list">
+                <button class="agenda-item" type="button" data-go="suyan"><i>01</i><span>素颜</span><small>唐子桐、韩锐</small></button>
+                <button class="agenda-item" type="button" data-go="chengdu"><i>02</i><span>成都</span><small>傅吕承恩</small></button>
+                <button class="agenda-item" type="button" data-go="duo"><i>03</i><span>朵</span><small>傅吕承恩</small></button>
+                <button class="agenda-item" type="button" data-go="nitingdedao"><i>04</i><span>你听得到</span><small>周子轩</small></button>
+                <button class="agenda-item" type="button" data-go="pipa"><i>05</i><span>琵琶行</span><small>申梓昀</small></button>
+                <button class="agenda-item" type="button" data-go="dongjie"><i>06</i><span>冻结</span><small>杨艾霖</small></button>
+                <button class="agenda-item magic" type="button" data-go="magic"><i>07</i><span>超级魔术</span><small>李泽宇、张恩帆 · 随时可插</small></button>
+              </div>
+            </div>
+            <div class="agenda-col anim" style="--d:.14s">
+              <h3 class="agenda-head"><span class="tag peach">游戏</span><b>5 个</b><small>约 60 分钟</small></h3>
+              <div class="agenda-list">
+                <button class="agenda-item" type="button" data-go="undercover"><i>01</i><span>谁是卧底（酸甜糖果版）</span><small>4–6 人一组 · 约 10 分钟</small></button>
+                <button class="agenda-item" type="button" data-go="photo"><i>02</i><span>哎？！同学你怎么变小了？！</span><small>看照片猜人 · 约 15 分钟</small></button>
+                <button class="agenda-item" type="button" data-go="guess"><i>03</i><span>听前奏猜歌</span><small>全班抢答 · 约 10 分钟</small></button>
+                <button class="agenda-item" type="button" data-go="draw"><i>04</i><span>你画我猜（传递版）</span><small>2–4 人一组 · 约 10 分钟</small></button>
+                <button class="agenda-item" type="button" data-go="dontdo"><i>05</i><span>不要做挑战</span><small>全班或分组 · 约 15 分钟</small></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 节目 01 素颜 ============ -->
+      <section class="slide song" data-id="suyan" data-type="song" data-kind="声乐" data-title="素颜" data-meta="唐子桐、韩锐 · 3:58">
+        <span class="ghost-num" aria-hidden="true">01</span>
+        <div class="slide-inner song-wrap">
+          <div class="cover-col anim">
+            <div class="cover-card">
+              <img src="assets/covers/suyan.jpg" alt="《素颜》封面" draggable="false">
+            </div>
+            <span class="cover-tag"><i class="dot mint"></i>节目 01 · 声乐</span>
+          </div>
+          <div class="song-col">
+            <div class="anim"><span class="eyebrow">PROGRAM 01 · 声乐</span></div>
+            <h2 class="song-title anim" style="--d:.05s">素颜</h2>
+            <p class="song-origin anim" style="--d:.1s">原唱 <b>许嵩 / 何曼婷</b></p>
+            <p class="song-credits anim" style="--d:.13s">作词 许嵩　·　作曲 许嵩　·　原曲 3:58</p>
+            <div class="singers anim" style="--d:.17s">
+              <span class="singers-label">表演</span>
+              <b>唐子桐</b><i>·</i><b>韩锐</b>
+            </div>
+            <div class="player anim" style="--d:.22s">
+              <button class="play-btn" type="button" aria-label="播放伴奏">
+                <svg class="ico-play" viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true"><path d="M8 5.6v12.8a1 1 0 0 0 1.52.85l10.2-6.4a1 1 0 0 0 0-1.7L9.52 4.75A1 1 0 0 0 8 5.6z"/></svg>
+                <svg class="ico-pause" viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></svg>
+              </button>
+              <div class="player-body">
+                <div class="player-top">
+                  <span class="player-label">官方伴奏<em>320k</em></span>
+                  <span class="player-time"><b class="t-cur">0:00</b> / <span class="t-dur">--:--</span></span>
+                </div>
+                <input class="seek" type="range" min="0" max="1000" step="1" value="0" aria-label="伴奏进度">
+              </div>
+              <button class="replay-btn" type="button" aria-label="从头播放">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4.5h4.5"/></svg>
+              </button>
+              <audio preload="metadata" src="assets/audio/suyan.mp3"></audio>
+            </div>
+            <p class="player-hint anim" style="--d:.26s">点击左侧圆钮播放 / 暂停伴奏，拖动进度条可跳转 · 离开本页自动停止</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 节目 02 成都 ============ -->
+      <section class="slide song" data-id="chengdu" data-type="song" data-kind="声乐" data-title="成都" data-meta="傅吕承恩 · 5:28">
+        <span class="ghost-num" aria-hidden="true">02</span>
+        <div class="slide-inner song-wrap">
+          <div class="cover-col anim">
+            <div class="cover-card">
+              <img src="assets/covers/chengdu.jpg" alt="《成都》封面" draggable="false">
+            </div>
+            <span class="cover-tag"><i class="dot mint"></i>节目 02 · 声乐</span>
+          </div>
+          <div class="song-col">
+            <div class="anim"><span class="eyebrow">PROGRAM 02 · 声乐</span></div>
+            <h2 class="song-title anim" style="--d:.05s">成都</h2>
+            <p class="song-origin anim" style="--d:.1s">原唱 <b>赵雷</b></p>
+            <p class="song-credits anim" style="--d:.13s">作词 赵雷　·　作曲 赵雷　·　原曲 5:28</p>
+            <div class="singers anim" style="--d:.17s">
+              <span class="singers-label">表演</span>
+              <b>傅吕承恩</b>
+            </div>
+            <div class="player anim" style="--d:.22s">
+              <button class="play-btn" type="button" aria-label="播放伴奏">
+                <svg class="ico-play" viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true"><path d="M8 5.6v12.8a1 1 0 0 0 1.52.85l10.2-6.4a1 1 0 0 0 0-1.7L9.52 4.75A1 1 0 0 0 8 5.6z"/></svg>
+                <svg class="ico-pause" viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></svg>
+              </button>
+              <div class="player-body">
+                <div class="player-top">
+                  <span class="player-label">官方伴奏<em>320k</em></span>
+                  <span class="player-time"><b class="t-cur">0:00</b> / <span class="t-dur">--:--</span></span>
+                </div>
+                <input class="seek" type="range" min="0" max="1000" step="1" value="0" aria-label="伴奏进度">
+              </div>
+              <button class="replay-btn" type="button" aria-label="从头播放">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4.5h4.5"/></svg>
+              </button>
+              <audio preload="metadata" src="assets/audio/chengdu.mp3"></audio>
+            </div>
+            <p class="player-hint anim" style="--d:.26s">点击左侧圆钮播放 / 暂停伴奏，拖动进度条可跳转 · 离开本页自动停止</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 游戏 01 谁是卧底 ============ -->
+      <section class="slide game" data-id="undercover" data-type="game" data-kind="游戏" data-title="谁是卧底（酸甜糖果版）" data-meta="4–6 人一组 · 约 10 分钟">
+        <span class="ghost-num" aria-hidden="true">01</span>
+        <div class="slide-inner">
+          <div class="head anim">
+            <span class="eyebrow peach">GAME 01 · 互动游戏</span>
+            <h2 class="slide-title">谁是卧底<span class="title-small">酸甜糖果版</span></h2>
+            <p class="slide-lead">4–6 人一组，自由结组，对面小组猜</p>
+          </div>
+          <div class="game-grid">
+            <div class="info-card anim" style="--d:.08s">
+              <h3 class="card-title"><span class="tag peach">要准备</span></h3>
+              <ul class="prop-list">
+                <li><b>橙皮糖</b></li>
+                <li><b>爆酸柠檬糖</b></li>
+              </ul>
+              <p class="card-note">糖果按人数准备，注意过敏。</p>
+            </div>
+            <div class="info-card anim" style="--d:.13s">
+              <h3 class="card-title"><span class="tag mint">怎么玩</span></h3>
+              <p class="rule-text">一人拿爆酸柠檬糖当「卧底」，对面小组猜谁吃到酸的。</p>
+              <div class="meta-row">
+                <span class="pill"><i class="dot mint"></i>4–6 人一组</span>
+                <span class="pill"><i class="dot sky"></i>建议 2 轮</span>
+                <span class="pill"><i class="dot peach"></i>约 10 分钟</span>
+              </div>
+              <p class="card-note">时长待定，以现场为准。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 节目 03 朵 ============ -->
+      <section class="slide song" data-id="duo" data-type="song" data-kind="声乐" data-title="朵" data-meta="傅吕承恩 · 4:52">
+        <span class="ghost-num" aria-hidden="true">03</span>
+        <div class="slide-inner song-wrap">
+          <div class="cover-col anim">
+            <div class="cover-card">
+              <img src="assets/covers/duo.jpg" alt="《朵》封面" draggable="false">
+            </div>
+            <span class="cover-tag"><i class="dot mint"></i>节目 03 · 声乐</span>
+          </div>
+          <div class="song-col">
+            <div class="anim"><span class="eyebrow">PROGRAM 03 · 声乐</span></div>
+            <h2 class="song-title anim" style="--d:.05s">朵</h2>
+            <p class="song-origin anim" style="--d:.1s">原唱 <b>赵雷</b></p>
+            <p class="song-credits anim" style="--d:.13s">作词 赵雷　·　作曲 赵雷　·　原曲 4:52</p>
+            <div class="singers anim" style="--d:.17s">
+              <span class="singers-label">表演</span>
+              <b>傅吕承恩</b>
+            </div>
+            <div class="player anim" style="--d:.22s">
+              <button class="play-btn" type="button" aria-label="播放伴奏">
+                <svg class="ico-play" viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true"><path d="M8 5.6v12.8a1 1 0 0 0 1.52.85l10.2-6.4a1 1 0 0 0 0-1.7L9.52 4.75A1 1 0 0 0 8 5.6z"/></svg>
+                <svg class="ico-pause" viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></svg>
+              </button>
+              <div class="player-body">
+                <div class="player-top">
+                  <span class="player-label">官方伴奏<em>128k</em></span>
+                  <span class="player-time"><b class="t-cur">0:00</b> / <span class="t-dur">--:--</span></span>
+                </div>
+                <input class="seek" type="range" min="0" max="1000" step="1" value="0" aria-label="伴奏进度">
+              </div>
+              <button class="replay-btn" type="button" aria-label="从头播放">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4.5h4.5"/></svg>
+              </button>
+              <audio preload="metadata" src="assets/audio/duo.mp3"></audio>
+            </div>
+            <p class="player-hint anim" style="--d:.26s">点击左侧圆钮播放 / 暂停伴奏，拖动进度条可跳转 · 离开本页自动停止</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 节目 04 你听得到 ============ -->
+      <section class="slide song" data-id="nitingdedao" data-type="song" data-kind="声乐" data-title="你听得到" data-meta="周子轩 · 3:50">
+        <span class="ghost-num" aria-hidden="true">04</span>
+        <div class="slide-inner song-wrap">
+          <div class="cover-col anim">
+            <div class="cover-card">
+              <img src="assets/covers/nitingdedao.jpg" alt="《你听得到》封面" draggable="false">
+            </div>
+            <span class="cover-tag"><i class="dot mint"></i>节目 04 · 声乐</span>
+          </div>
+          <div class="song-col">
+            <div class="anim"><span class="eyebrow">PROGRAM 04 · 声乐</span></div>
+            <h2 class="song-title anim" style="--d:.05s">你听得到</h2>
+            <p class="song-origin anim" style="--d:.1s">原唱 <b>周杰伦</b></p>
+            <p class="song-credits anim" style="--d:.13s">作词 曾郁婷　·　作曲 周杰伦　·　原曲 3:50</p>
+            <div class="singers anim" style="--d:.17s">
+              <span class="singers-label">表演</span>
+              <b>周子轩</b>
+            </div>
+            <div class="player anim" style="--d:.22s">
+              <button class="play-btn" type="button" aria-label="播放伴奏">
+                <svg class="ico-play" viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true"><path d="M8 5.6v12.8a1 1 0 0 0 1.52.85l10.2-6.4a1 1 0 0 0 0-1.7L9.52 4.75A1 1 0 0 0 8 5.6z"/></svg>
+                <svg class="ico-pause" viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></svg>
+              </button>
+              <div class="player-body">
+                <div class="player-top">
+                  <span class="player-label">MV 版伴奏<em>128k</em></span>
+                  <span class="player-time"><b class="t-cur">0:00</b> / <span class="t-dur">--:--</span></span>
+                </div>
+                <input class="seek" type="range" min="0" max="1000" step="1" value="0" aria-label="伴奏进度">
+              </div>
+              <button class="replay-btn" type="button" aria-label="从头播放">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4.5h4.5"/></svg>
+              </button>
+              <audio preload="metadata" src="assets/audio/nitingdedao.mp3"></audio>
+            </div>
+            <p class="player-hint anim" style="--d:.26s">点击左侧圆钮播放 / 暂停伴奏，拖动进度条可跳转 · 离开本页自动停止</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 游戏 02 童年照相馆（嵌入） ============ -->
+      <section class="slide game embed" data-id="photo" data-type="game" data-kind="游戏" data-title="哎？！同学你怎么变小了？！" data-meta="看照片猜人 · 约 15 分钟">
+        <span class="ghost-num" aria-hidden="true">02</span>
+        <div class="slide-inner embed-wrap">
+          <div class="embed-hero">
+            <div class="anim"><span class="eyebrow peach">GAME 02 · 看照片猜人</span></div>
+            <h2 class="slide-title anim" style="--d:.05s">哎？！同学你怎么变小了？！</h2>
+            <p class="slide-lead anim" style="--d:.1s">每人一张小时候的照片，大家猜猜是谁 · 童年照相馆 · 猜猜我是谁</p>
+            <div class="meta-row anim" style="--d:.14s">
+              <span class="pill"><i class="dot peach"></i>约 15 分钟</span>
+              <span class="pill"><i class="dot mint"></i>集体互动</span>
+              <span class="pill"><i class="dot sky"></i>投影或大屏</span>
+            </div>
+            <div class="embed-cards anim" style="--d:.18s">
+              <div class="mini-card"><span class="tag peach">要准备</span><p>童年照（提前收集，需本人同意）· 投影或大屏</p></div>
+              <div class="mini-card"><span class="tag mint">玩法</span><p>每人提供一张小时候的照片，大家猜是谁；可选自由抢答或四选一挑战。</p></div>
+            </div>
+            <div class="anim" style="--d:.22s">
+              <button class="btn primary big" type="button" data-open-game="photo">
+                进入童年照相馆
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+              </button>
+            </div>
+            <p class="embed-note anim" style="--d:.26s">当前为示例版（8 位虚构萌娃），真实照片收集后替换 · 进入后点右下角「返回」可随时退出</p>
+          </div>
+        </div>
+        <div class="game-layer" data-game="photo">
+          <iframe class="game-frame" data-src="games/photo/index.html" title="童年照相馆 · 猜猜我是谁" allow="autoplay; fullscreen" loading="lazy"></iframe>
+          <div class="game-loading"><span class="spinner"></span><p>正在进入童年照相馆…</p></div>
+        </div>
+      </section>
+
+      <!-- ============ 节目 05 琵琶行 ============ -->
+      <section class="slide song" data-id="pipa" data-type="song" data-kind="声乐" data-title="琵琶行" data-meta="申梓昀 · 5:35">
+        <span class="ghost-num" aria-hidden="true">05</span>
+        <div class="slide-inner song-wrap">
+          <div class="cover-col anim">
+            <div class="cover-card">
+              <img src="assets/covers/pipa.jpg" alt="《琵琶行》封面" draggable="false">
+            </div>
+            <span class="cover-tag"><i class="dot mint"></i>节目 05 · 声乐</span>
+          </div>
+          <div class="song-col">
+            <div class="anim"><span class="eyebrow">PROGRAM 05 · 声乐</span></div>
+            <h2 class="song-title anim" style="--d:.05s">琵琶行</h2>
+            <p class="song-origin anim" style="--d:.1s">原唱 <b>奇然 / 沈谧仁</b></p>
+            <p class="song-credits anim" style="--d:.13s">作词 白居易（原诗）　·　作曲 徒有琴　·　原曲 5:35</p>
+            <div class="singers anim" style="--d:.17s">
+              <span class="singers-label">表演</span>
+              <b>申梓昀</b>
+            </div>
+            <div class="player anim" style="--d:.22s">
+              <button class="play-btn" type="button" aria-label="播放伴奏">
+                <svg class="ico-play" viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true"><path d="M8 5.6v12.8a1 1 0 0 0 1.52.85l10.2-6.4a1 1 0 0 0 0-1.7L9.52 4.75A1 1 0 0 0 8 5.6z"/></svg>
+                <svg class="ico-pause" viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></svg>
+              </button>
+              <div class="player-body">
+                <div class="player-top">
+                  <span class="player-label">官方伴奏<em>128k</em></span>
+                  <span class="player-time"><b class="t-cur">0:00</b> / <span class="t-dur">--:--</span></span>
+                </div>
+                <input class="seek" type="range" min="0" max="1000" step="1" value="0" aria-label="伴奏进度">
+              </div>
+              <button class="replay-btn" type="button" aria-label="从头播放">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4.5h4.5"/></svg>
+              </button>
+              <audio preload="metadata" src="assets/audio/pipa.mp3"></audio>
+            </div>
+            <p class="player-hint anim" style="--d:.26s">点击左侧圆钮播放 / 暂停伴奏，拖动进度条可跳转 · 离开本页自动停止</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 游戏 03 听前奏猜歌（嵌入） ============ -->
+      <section class="slide game embed" data-id="guess" data-type="game" data-kind="游戏" data-title="听前奏猜歌" data-meta="全班抢答 · 约 10 分钟">
+        <span class="ghost-num" aria-hidden="true">03</span>
+        <div class="slide-inner embed-wrap">
+          <div class="embed-hero">
+            <div class="anim"><span class="eyebrow peach">GAME 03 · 听歌抢答</span></div>
+            <h2 class="slide-title anim" style="--d:.05s">听前奏猜歌</h2>
+            <p class="slide-lead anim" style="--d:.1s">播放歌曲前奏，抢答歌名 · 耳熟 · 听片段猜歌名</p>
+            <div class="meta-row anim" style="--d:.14s">
+              <span class="pill"><i class="dot peach"></i>约 10 分钟</span>
+              <span class="pill"><i class="dot mint"></i>全班或分组抢答</span>
+              <span class="pill"><i class="dot sky"></i>音响</span>
+            </div>
+            <div class="embed-cards anim" style="--d:.18s">
+              <div class="mini-card"><span class="tag peach">要准备</span><p>音响 · 前奏歌单（站内曲库 97 首华语热歌）</p></div>
+              <div class="mini-card"><span class="tag mint">怎么玩</span><p>听一段片段先在心里猜，再点「显示答案」揭晓；每局随机 15 题。</p></div>
+            </div>
+            <div class="anim" style="--d:.22s">
+              <button class="btn primary big" type="button" data-open-game="guess">
+                进入听前奏猜歌
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+              </button>
+            </div>
+            <p class="embed-note anim" style="--d:.26s">全曲库离线可用 · 进入后点右下角「返回」可随时退出</p>
+          </div>
+        </div>
+        <div class="game-layer" data-game="guess">
+          <iframe class="game-frame" data-src="games/guess/index.html" title="耳熟 · 听前奏猜歌" allow="autoplay; fullscreen" loading="lazy"></iframe>
+          <div class="game-loading"><span class="spinner"></span><p>正在进入听前奏猜歌…</p></div>
+        </div>
+      </section>
+
+      <!-- ============ 节目 06 冻结 ============ -->
+      <section class="slide song" data-id="dongjie" data-type="song" data-kind="声乐" data-title="冻结" data-meta="杨艾霖 · 4:49">
+        <span class="ghost-num" aria-hidden="true">06</span>
+        <div class="slide-inner song-wrap">
+          <div class="cover-col anim">
+            <div class="cover-card">
+              <img src="assets/covers/dongjie.jpg" alt="《冻结》封面" draggable="false">
+            </div>
+            <span class="cover-tag"><i class="dot mint"></i>节目 06 · 声乐</span>
+          </div>
+          <div class="song-col">
+            <div class="anim"><span class="eyebrow">PROGRAM 06 · 声乐</span></div>
+            <h2 class="song-title anim" style="--d:.05s">冻结</h2>
+            <p class="song-origin anim" style="--d:.1s">原唱 <b>林俊杰</b></p>
+            <p class="song-credits anim" style="--d:.13s">作词 张思尔　·　作曲 林俊杰　·　原曲 4:49</p>
+            <div class="singers anim" style="--d:.17s">
+              <span class="singers-label">表演</span>
+              <b>杨艾霖</b>
+            </div>
+            <div class="player anim" style="--d:.22s">
+              <button class="play-btn" type="button" aria-label="播放伴奏">
+                <svg class="ico-play" viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true"><path d="M8 5.6v12.8a1 1 0 0 0 1.52.85l10.2-6.4a1 1 0 0 0 0-1.7L9.52 4.75A1 1 0 0 0 8 5.6z"/></svg>
+                <svg class="ico-pause" viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></svg>
+              </button>
+              <div class="player-body">
+                <div class="player-top">
+                  <span class="player-label">KTV 版伴奏<em>320k</em></span>
+                  <span class="player-time"><b class="t-cur">0:00</b> / <span class="t-dur">--:--</span></span>
+                </div>
+                <input class="seek" type="range" min="0" max="1000" step="1" value="0" aria-label="伴奏进度">
+              </div>
+              <button class="replay-btn" type="button" aria-label="从头播放">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4.5h4.5"/></svg>
+              </button>
+              <audio preload="metadata" src="assets/audio/dongjie.mp3"></audio>
+            </div>
+            <p class="player-hint anim" style="--d:.26s">点击左侧圆钮播放 / 暂停伴奏，拖动进度条可跳转 · 离开本页自动停止</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 游戏 04 你画我猜 ============ -->
+      <section class="slide game" data-id="draw" data-type="game" data-kind="游戏" data-title="你画我猜（传递版）" data-meta="2–4 人一组 · 约 10 分钟">
+        <span class="ghost-num" aria-hidden="true">04</span>
+        <div class="slide-inner">
+          <div class="head anim">
+            <span class="eyebrow peach">GAME 04 · 互动游戏</span>
+            <h2 class="slide-title">你画我猜<span class="title-small">传递版</span></h2>
+            <p class="slide-lead">2–4 人一组（建议）· 传递着画，一个接一个</p>
+          </div>
+          <div class="game-grid">
+            <div class="info-card anim" style="--d:.08s">
+              <h3 class="card-title"><span class="tag peach">要准备</span></h3>
+              <ul class="prop-list chips">
+                <li><b>题目卡</b></li>
+                <li><b>画板 / 白纸</b></li>
+                <li><b>马克笔</b></li>
+                <li><b>计时器</b></li>
+              </ul>
+              <p class="card-note">具体规则待补充，以现场说明为准。</p>
+            </div>
+            <div class="info-card anim" style="--d:.13s">
+              <h3 class="card-title"><span class="tag mint">怎么玩</span></h3>
+              <p class="rule-text">你画我猜 · 传递版<span class="title-small">具体规则待补充</span></p>
+              <div class="meta-row">
+                <span class="pill"><i class="dot mint"></i>2–4 人一组</span>
+                <span class="pill"><i class="dot sky"></i>建议 约 10 分钟</span>
+              </div>
+              <p class="card-note">表中备注：与「听前奏猜歌」二选一或合并；本流程两个都保留。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 游戏 05 不要做挑战 ============ -->
+      <section class="slide game" data-id="dontdo" data-type="game" data-kind="游戏" data-title="不要做挑战" data-meta="全班或分组 · 约 15 分钟">
+        <span class="ghost-num" aria-hidden="true">05</span>
+        <div class="slide-inner">
+          <div class="head anim">
+            <span class="eyebrow peach">GAME 05 · 互动游戏</span>
+            <h2 class="slide-title">不要做挑战</h2>
+            <p class="slide-lead">全班或分组 · 每个人戴上，互相监督</p>
+          </div>
+          <div class="game-grid">
+            <div class="info-card anim" style="--d:.08s">
+              <h3 class="card-title"><span class="tag peach">要准备</span></h3>
+              <ul class="prop-list">
+                <li><b>头带 / 卡牌</b><span class="pending">待确认</span></li>
+              </ul>
+              <p class="card-note">规则与道具待确认，以现场说明为准。</p>
+            </div>
+            <div class="info-card anim" style="--d:.13s">
+              <h3 class="card-title"><span class="tag mint">怎么玩</span></h3>
+              <p class="rule-text">每个人都戴上，互相监督<span class="title-small">具体玩法待补充</span></p>
+              <div class="meta-row">
+                <span class="pill"><i class="dot mint"></i>全班或分组</span>
+                <span class="pill"><i class="dot sky"></i>建议 约 15 分钟</span>
+              </div>
+              <p class="card-note">建议 10–15 分钟，规则与道具待确认。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 节目 07 超级魔术 ============ -->
+      <section class="slide magic" data-id="magic" data-type="magic" data-kind="魔术" data-title="超级魔术" data-meta="李泽宇、张恩帆 · 随时可插">
+        <span class="magic-ring mr1" aria-hidden="true"></span>
+        <span class="magic-ring mr2" aria-hidden="true"></span>
+        <span class="spark s1" aria-hidden="true">✦</span>
+        <span class="spark s2" aria-hidden="true">✧</span>
+        <span class="spark s3" aria-hidden="true">✦</span>
+        <span class="spark s4" aria-hidden="true">✧</span>
+        <div class="slide-inner magic-inner">
+          <div class="anim"><span class="eyebrow lilac">PROGRAM 07 · 特别节目</span></div>
+          <h2 class="magic-title anim" style="--d:.06s">超级魔术</h2>
+          <p class="magic-quote anim" style="--d:.12s">「 魔法，不解释。 」</p>
+          <div class="singers light anim" style="--d:.18s">
+            <span class="singers-label">表演</span>
+            <b>李泽宇</b><i>·</i><b>张恩帆</b>
+          </div>
+          <div class="meta-row center anim" style="--d:.22s">
+            <span class="pill light"><i class="dot gold"></i>特邀嘉宾</span>
+            <span class="pill light"><i class="dot gold"></i>道具自备</span>
+            <span class="pill light"><i class="dot gold"></i>随时可插播</span>
+          </div>
+          <p class="magic-hint anim" style="--d:.26s">魔术随时可以登场：任意页面点右上角「魔术插播」即可直接切到这里</p>
+        </div>
+      </section>
+
+      <!-- ============ 结尾 ============ -->
+      <section class="slide ending" data-id="ending" data-type="ending" data-kind="结束" data-title="致谢 · 新年快乐" data-meta="合影留念">
+        <div class="slide-inner ending-inner">
+          <div class="anim"><span class="eyebrow">THE END · 致谢</span></div>
+          <h2 class="ending-title anim" style="--d:.06s">2027，新年快乐</h2>
+          <p class="ending-sub anim" style="--d:.12s">高三（10）班 · 元旦联欢会</p>
+          <p class="ending-text anim" style="--d:.16s">感谢每一位上台表演的同学，也谢谢每一个鼓掌的你。<br>新的一年，我们一起去更好地方。</p>
+          <div class="cover-actions anim" style="--d:.2s">
+            <button class="btn primary big" type="button" data-action="dir">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/></svg>
+              回到目录
+            </button>
+            <button class="btn ghost big" type="button" data-go="cover">回到封面</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- 底部导航 Dock -->
+    <nav id="dock" aria-label="翻页导航">
+      <button class="dock-btn round" id="btn-prev" type="button" aria-label="上一页">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <button class="dock-btn pill" id="btn-dir" type="button">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/></svg>
+        <span>目录</span>
+      </button>
+      <span id="page-num" aria-hidden="true">1 / 15</span>
+      <button class="dock-btn round" id="btn-next" type="button" aria-label="下一页">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+      <button class="dock-btn pill exit" id="btn-exit" type="button">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        <span>返回流程</span>
+      </button>
+    </nav>
+
+    <!-- 目录弹层 -->
+    <div id="dir" role="dialog" aria-modal="true" aria-labelledby="dir-title" hidden>
+      <div class="dir-panel">
+        <header class="dir-head">
+          <div>
+            <p class="eyebrow">CONTENTS</p>
+            <h2 id="dir-title">节目流程目录</h2>
+          </div>
+          <div class="dir-head-right">
+            <span class="dir-tip">点击任意环节直接跳转 · 魔术可随时插播</span>
+            <button class="dir-close" id="dir-close" type="button" aria-label="关闭目录">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+          </div>
+        </header>
+        <div class="dir-grid" id="dir-grid"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="hub.js"></script>
+</body>
+</html>
