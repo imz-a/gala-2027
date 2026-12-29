@@ -124,20 +124,21 @@
     let seeking = false;
     let srcStep = -1;      // -1 = 本地相对路径；0.. = 镜像下标
     let watchdog = 0;
+    let wantPlay = false;  // 用户希望正在播放（切源后要续播）
 
     function clearWatchdog() {
       if (watchdog) { clearTimeout(watchdog); watchdog = 0; }
     }
-    function armWatchdog(ms, wantPlay) {
+    function armWatchdog(ms) {
       clearWatchdog();
       watchdog = setTimeout(function () {
         watchdog = 0;
         if (audio.readyState >= 3) return;        // 已有可播放数据
         if (audio.currentTime > 0.05) return;     // 已经在播了
-        switchSource(wantPlay);
+        switchSource();
       }, ms);
     }
-    function switchSource(wantPlay) {
+    function switchSource() {
       clearWatchdog();
       if (srcStep + 1 >= AUDIO_MIRRORS.length) return;
       srcStep += 1;
@@ -145,9 +146,9 @@
       try { audio.load(); } catch (e) {}
       if (wantPlay) {
         const p = audio.play();
-        if (p && p.catch) p.catch(function () {});
+        if (p && p.catch) p.catch(function () { wantPlay = false; });
       }
-      armWatchdog(8000, wantPlay);
+      armWatchdog(8000);
     }
     audio.addEventListener('canplay', clearWatchdog);
     audio.addEventListener('loadeddata', clearWatchdog);
@@ -167,6 +168,7 @@
     }
     function resetPlayer() {
       clearWatchdog();
+      wantPlay = false;
       audio.pause();
       try { audio.currentTime = 0; } catch (e) {}
       player.classList.remove('playing');
@@ -192,6 +194,7 @@
       player.classList.remove('playing');
     });
     audio.addEventListener('ended', function () {
+      wantPlay = false;
       player.classList.remove('playing');
       try { audio.currentTime = 0; } catch (e) {}
       paint();
@@ -202,7 +205,7 @@
     audio.addEventListener('durationchange', syncDur);
     audio.addEventListener('error', function () {
       if (audio.currentTime < 0.05 && srcStep + 1 < AUDIO_MIRRORS.length) {
-        switchSource(!audio.paused);
+        switchSource();
       } else {
         durEl.textContent = '--:--';
       }
@@ -210,21 +213,24 @@
 
     playBtn.addEventListener('click', function () {
       if (audio.paused) {
+        wantPlay = true;
         syncDur();
         const p = audio.play();
-        if (p && p.catch) p.catch(function () { player.classList.remove('playing'); });
-        if (audio.readyState < 3) armWatchdog(6000, true);
+        if (p && p.catch) p.catch(function () { wantPlay = false; player.classList.remove('playing'); });
+        if (audio.readyState < 3) armWatchdog(6000);
       } else {
+        wantPlay = false;
         audio.pause();
       }
     });
     replayBtn.addEventListener('click', function () {
+      wantPlay = true;
       try { audio.currentTime = 0; } catch (e) {}
       paint();
       syncDur();
       const p = audio.play();
-      if (p && p.catch) p.catch(function () {});
-      if (audio.readyState < 3) armWatchdog(6000, true);
+      if (p && p.catch) p.catch(function () { wantPlay = false; });
+      if (audio.readyState < 3) armWatchdog(6000);
     });
     seek.addEventListener('pointerdown', function () { seeking = true; });
     seek.addEventListener('input', function () {
@@ -347,7 +353,7 @@
         try { a.load(); } catch (e) {}
       }
       const pl = a.closest('.player');
-      if (pl && pl._arm) pl._arm(5000, false);
+      if (pl && pl._arm) pl._arm(5000);
     });
   }
 
