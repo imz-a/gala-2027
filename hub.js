@@ -529,6 +529,36 @@
   stage.addEventListener('pointerup', endSwipe);
   stage.addEventListener('pointercancel', function () { tracking = false; });
 
+  /* ---------------- 配色切换：喜庆红（默认） / 浅色原版 ---------------- */
+  const btnTheme = document.getElementById('btn-theme');
+  function currentTheme() {
+    return document.documentElement.classList.contains('classic') ? 'classic' : 'festive';
+  }
+  function applyTheme(mode, save) {
+    document.documentElement.classList.toggle('festive', mode === 'festive');
+    document.documentElement.classList.toggle('classic', mode === 'classic');
+    if (btnTheme) {
+      const tip = mode === 'festive' ? '当前：喜庆红版 · 点一下切回浅色原版' : '当前：浅色原版 · 点一下切回喜庆红版';
+      btnTheme.title = tip;
+      btnTheme.setAttribute('aria-label', tip);
+    }
+    if (save) {
+      try { localStorage.setItem('gala_theme', mode); } catch (e) {}
+      try {
+        const u = new URL(location.href);
+        if (mode === 'classic') u.searchParams.set('theme', 'classic');
+        else u.searchParams.delete('theme');
+        history.replaceState(null, '', u.pathname + u.search + u.hash);
+      } catch (e) {}
+    }
+  }
+  if (btnTheme) {
+    btnTheme.addEventListener('click', function () {
+      applyTheme(currentTheme() === 'festive' ? 'classic' : 'festive', true);
+    });
+  }
+  applyTheme(currentTheme(), false);
+
   /* ---------------- 全屏 ---------------- */
   function isFs() {
     return !!(document.fullscreenElement || document.webkitFullscreenElement);

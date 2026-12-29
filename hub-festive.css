@@ -1,0 +1,333 @@
+/* ============================================================
+   喜庆红金主题（默认）
+   — 只在 <html class="festive"> 下生效；?theme=classic 时回到 hub.css 的浅色原版
+   ============================================================ */
+
+.festive-only { display: none; }
+html.festive .festive-only { display: block; }
+
+/* ---------- 底色 / 舞台 ---------- */
+html.festive, html.festive body { background: #8A0F1A; }
+html.festive #viewport {
+  background:
+    radial-gradient(120% 90% at 12% 8%, #A51925 0%, transparent 60%),
+    radial-gradient(110% 90% at 92% 96%, #7E0D18 0%, transparent 55%),
+    #8A0F1A;
+}
+html.festive #stage {
+  background:
+    radial-gradient(130% 100% at 50% -10%, #D23A34 0%, #B5232C 36%, #9C1622 68%, #840E1A 100%);
+  box-shadow:
+    0 60px 130px -60px rgba(35, 3, 6, .85),
+    inset 0 0 0 1.5px rgba(255, 214, 140, .38);
+}
+html.festive #stage::before {
+  content: "";
+  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'%3E%3Cg fill='none' stroke='%23FFD98A' stroke-opacity='.14' stroke-width='1.3' stroke-linecap='round'%3E%3Cpath d='M22 46c0-9 7-16 16-16s16 7 16 16c0 7-5 12-12 12-5 0-9-4-9-9 0-4 3-7 7-7'/%3E%3Cpath d='M120 38l8 12-8 12-8-12z'/%3E%3Cpath d='M150 130c0-8 6-14 14-14s14 6 14 14c0 6-4 10-10 10-5 0-8-4-8-8'/%3E%3Cpath d='M42 150l6 9-6 9-6-9z'/%3E%3Ccircle cx='100' cy='100' r='2.2' fill='%23FFD98A' fill-opacity='.22' stroke='none'/%3E%3Ccircle cx='176' cy='60' r='2' fill='%23FFD98A' fill-opacity='.22' stroke='none'/%3E%3Ccircle cx='90' cy='170' r='2' fill='%23FFD98A' fill-opacity='.18' stroke='none'/%3E%3Ccircle cx='148' cy='96' r='1.6' fill='%23FFD98A' fill-opacity='.2' stroke='none'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 200px 200px;
+  opacity: .9;
+}
+html.festive .bg { z-index: 0; }
+html.festive .b1 { background: #F2664E; opacity: .5; }
+html.festive .b2 { background: #F8C56E; opacity: .26; }
+html.festive .b3 { background: #E84A3C; opacity: .5; }
+html.festive .grain { opacity: .16; mix-blend-mode: soft-light; }
+
+/* ---------- 顶部栏 ---------- */
+html.festive .brand { color: #FFEBD0; text-shadow: 0 1px 2px rgba(70, 6, 10, .45); }
+html.festive .brand-dot {
+  background: linear-gradient(180deg, #FFE2A0, #E9B04F);
+  box-shadow: 0 0 0 4px rgba(255, 214, 140, .22), inset 0 0 0 2px rgba(160, 40, 20, .25);
+}
+html.festive .chip-btn {
+  background: rgba(255, 240, 220, .12);
+  border: 1px solid rgba(255, 214, 140, .42);
+  color: #FFE9C8;
+}
+html.festive .chip-btn:hover {
+  background: rgba(255, 240, 220, .22);
+  color: #FFF7E8;
+  box-shadow: 0 12px 22px -16px rgba(30, 3, 5, .6);
+}
+html.festive #btn-theme { color: #FFE9C8; }
+html.festive #progress { background: rgba(255, 220, 150, .16); }
+html.festive #progress-fill { background: linear-gradient(90deg, #FFD98A, #FFB45E); }
+
+/* ---------- 通用文字与小组件 ---------- */
+html.festive .eyebrow { color: #FFD488; }
+html.festive .eyebrow.peach { color: #FFC9A6; }
+html.festive .eyebrow.lilac { color: #FFE0A6; }
+html.festive .eyebrow.center {
+  background: rgba(255, 232, 190, .14);
+  border: 1px solid rgba(255, 214, 140, .5);
+  color: #FFE8BC;
+}
+html.festive .pill {
+  background: #FFF7E9;
+  border-color: #EFD7AC;
+  color: #7A2321;
+}
+html.festive .pill.light {
+  background: rgba(255, 244, 224, .14);
+  border-color: rgba(255, 214, 140, .42);
+  color: #FFE6BE;
+}
+html.festive .dot.mint { background: #E9A23B; }
+html.festive .dot.sky { background: #E8684A; }
+html.festive .dot.peach { background: #C9403A; }
+html.festive .dot.gold { background: #FFD98A; }
+
+html.festive .tag.mint { background: #FBE7C7; color: #9A5411; }
+html.festive .tag.peach { background: #F9DDD4; color: #A5261E; }
+html.festive .tag.sky { background: #F6E1CC; color: #8C5318; }
+
+html.festive .btn.primary {
+  background: linear-gradient(180deg, #FFDF9C, #EFB754);
+  color: #7A1218;
+  box-shadow: 0 18px 34px -16px rgba(50, 4, 8, .7), inset 0 1px 0 rgba(255, 250, 235, .7);
+}
+html.festive .btn.primary:hover {
+  box-shadow: 0 22px 40px -16px rgba(40, 3, 6, .75), inset 0 1px 0 rgba(255, 250, 235, .8);
+}
+html.festive .btn.ghost {
+  background: rgba(255, 246, 230, .14);
+  border: 1px solid rgba(255, 214, 140, .45);
+  color: #FFEBD0;
+  box-shadow: none;
+}
+html.festive .btn.ghost:hover { background: rgba(255, 246, 230, .24); }
+
+/* ---------- 灯笼（封面 / 魔术 / 结尾） ---------- */
+html.festive .fest-lanterns { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.lantern {
+  position: absolute; top: 0; width: 78px; display: flex; flex-direction: column; align-items: center;
+  transform-origin: 50% 0;
+  animation: lanternSway 5.2s ease-in-out infinite;
+}
+.lantern.ln-l { left: 330px; }
+.lantern.ln-r { right: 330px; animation-delay: -2.4s; }
+.lantern .l-rope {
+  display: block; width: 2px; height: 44px;
+  background: linear-gradient(#FFE2A0, rgba(255, 214, 140, .25));
+}
+.lantern .l-body {
+  position: relative; width: 78px; height: 88px; border-radius: 50% / 44%;
+  background: radial-gradient(circle at 34% 28%, #F45B4C 0%, #CE2A2E 52%, #98161F 100%);
+  box-shadow: 0 0 30px rgba(255, 130, 86, .5), inset 0 0 0 2px rgba(255, 214, 140, .55);
+  display: flex; align-items: center; justify-content: center;
+}
+.lantern .l-body::before, .lantern .l-body::after {
+  content: ""; position: absolute; left: 50%; transform: translateX(-50%);
+  width: 38px; height: 9px; border-radius: 3px;
+  background: linear-gradient(90deg, #E2AC4E, #FFE9B8, #E2AC4E);
+}
+.lantern .l-body::before { top: -6px; }
+.lantern .l-body::after { bottom: -6px; }
+.lantern .l-body span {
+  font-family: "KaiTi", "STKaiti", "Kaiti SC", "SimSun", serif;
+  font-size: 34px; font-weight: 800; color: #FFE7B0;
+  text-shadow: 0 1px 2px rgba(80, 8, 12, .5);
+}
+.lantern .l-tassel {
+  display: block; width: 5px; height: 40px; margin-top: 8px; border-radius: 3px;
+  background: repeating-linear-gradient(180deg, #FFD98A 0 4px, #E5A84A 4px 8px);
+}
+.lantern.small, .fest-lanterns.small .lantern { transform: scale(.82); top: -6px; }
+@keyframes lanternSway {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+.fest-lanterns.small .lantern.ln-l { left: 292px; }
+.fest-lanterns.small .lantern.ln-r { right: 292px; }
+
+/* ---------- 封面 ---------- */
+html.festive .cover-ghost { color: rgba(255, 214, 140, .1); }
+html.festive .cover-title {
+  color: #FFF4E2;
+  text-shadow: 0 3px 0 rgba(84, 10, 16, .35), 0 14px 34px rgba(44, 4, 8, .45);
+}
+html.festive .cover-title .accent { color: #FFD47A; }
+html.festive .cover-sub { color: #FFE2BF; }
+html.festive .cover-hint { color: #F3C6A6; }
+html.festive .float-tag {
+  background: rgba(255, 247, 233, .95);
+  border-color: #EFD7AC;
+  color: #8A2320;
+  box-shadow: 0 18px 32px -20px rgba(46, 4, 8, .65);
+}
+html.festive .ring { border-color: rgba(255, 214, 140, .26); }
+html.festive .ring.r2 { border-color: rgba(255, 214, 140, .2); }
+html.festive .cover .btn.primary { box-shadow: 0 20px 38px -16px rgba(50, 4, 8, .75), inset 0 1px 0 rgba(255, 250, 235, .7); }
+
+/* ---------- 开场：流程速览 ---------- */
+html.festive .slide-title {
+  color: #FFF4E2;
+  text-shadow: 0 2px 0 rgba(84, 10, 16, .32), 0 10px 26px rgba(44, 4, 8, .3);
+}
+html.festive .slide-lead { color: #FFDDBE; }
+html.festive .slide-title .title-small { color: #FFD28C; }
+html.festive .agenda-head { color: #FFEAD0; }
+html.festive .agenda-head b { color: #FFF4E2; }
+html.festive .agenda-head small { color: #F0C3A4; }
+html.festive .agenda-item {
+  background: rgba(255, 248, 236, .95);
+  border-color: rgba(240, 208, 150, .7);
+  box-shadow: 0 10px 20px -18px rgba(46, 4, 8, .65);
+}
+html.festive .agenda-item i { color: #B2232A; }
+html.festive .agenda-item span { color: #5B1418; }
+html.festive .agenda-item small { color: #9A6A52; }
+html.festive .agenda-item:hover { background: #FFFDF7; border-color: #E4AE4F; }
+html.festive .agenda-item.magic { background: #FFF1DE; border-color: rgba(228, 174, 79, .65); }
+html.festive .agenda-item.magic i { color: #A9551A; }
+
+/* ---------- 唱歌节目 ---------- */
+html.festive .ghost-num { color: rgba(255, 214, 138, .13); }
+html.festive .cover-col::before { background: #F3C26F; opacity: .95; }
+html.festive .cover-card {
+  box-shadow:
+    0 40px 64px -30px rgba(36, 3, 7, .78),
+    0 0 0 4px rgba(255, 238, 204, .94),
+    0 0 0 7px rgba(233, 178, 90, .5);
+}
+html.festive .cover-tag {
+  background: #FFF7E9;
+  border-color: #EDD5A8;
+  color: #8A2320;
+  box-shadow: 0 14px 24px -18px rgba(46, 4, 8, .65);
+}
+html.festive .song-title {
+  color: #FFF4E2;
+  text-shadow: 0 3px 0 rgba(84, 10, 16, .32), 0 12px 30px rgba(44, 4, 8, .38);
+}
+html.festive .song-origin { color: #FFDDB8; }
+html.festive .song-origin b { color: #FFF6E6; }
+html.festive .song-credits { color: #EBB894; }
+html.festive .singers {
+  background: #FFF7EA;
+  border-color: #EAD3A6;
+  box-shadow: 0 16px 28px -20px rgba(46, 4, 8, .62);
+}
+html.festive .singers-label { background: linear-gradient(180deg, #D63A34, #A81B24); color: #FFF3DC; }
+html.festive .singers b { color: #5B1418; }
+html.festive .singers i { color: #D94A3A; }
+html.festive .player {
+  background: #FFF8EC;
+  border-color: #EFD8AE;
+  box-shadow: 0 28px 48px -26px rgba(44, 4, 8, .68), inset 0 1px 0 rgba(255, 255, 255, .85);
+}
+html.festive .play-btn {
+  background: linear-gradient(180deg, #E24A3F, #B81E26);
+  box-shadow: 0 16px 26px -12px rgba(50, 5, 10, .75), 0 0 0 3px rgba(255, 214, 140, .38);
+}
+html.festive .player.playing .play-btn { background: linear-gradient(180deg, #8E1A22, #6B1017); }
+html.festive .player-label { color: #7A2A26; }
+html.festive .player-label em { background: #FBE3C4; color: #9A4A12; }
+html.festive .player-time { color: #9A6A55; }
+html.festive .player-time b { color: #5B1418; }
+html.festive .seek {
+  background: linear-gradient(to right, #D23A31 0%, #D23A31 var(--p, 0%), #F0DFC6 var(--p, 0%), #F0DFC6 100%);
+}
+html.festive .seek::-webkit-slider-thumb { background: #FFF8EC; border-color: #C92A30; }
+html.festive .replay-btn { background: #FFF3E0; border-color: #EBD3A8; color: #8A3A2A; }
+html.festive .replay-btn:hover { background: #FFF9EE; border-color: #E0B15E; color: #B01C26; }
+html.festive .player-hint { color: #F2C9AB; }
+
+/* ---------- 游戏（非嵌入） ---------- */
+html.festive .info-card {
+  background: #FFF8ED;
+  border-color: #F0D9B0;
+  box-shadow: 0 26px 46px -30px rgba(42, 4, 8, .62);
+}
+html.festive .prop-list li { background: #FCF0DE; border-color: #F0DCBC; color: #5B1418; }
+html.festive .rule-text { color: #5B1418; }
+html.festive .rule-text .title-small { color: #B07A4A; }
+html.festive .info-card .pill { background: #FCEFDC; border-color: #EED8B6; color: #7A2321; }
+html.festive .card-note { color: #9C6A50; }
+html.festive .pending { background: #F9DDD4; color: #A5261E; }
+
+/* ---------- 嵌入小游戏介绍页 ---------- */
+html.festive .mini-card {
+  background: #FFF8ED;
+  border-color: #F0D9B0;
+  box-shadow: 0 22px 38px -30px rgba(42, 4, 8, .62);
+}
+html.festive .mini-card p { color: #7A2A26; }
+html.festive .embed-note { color: #F2C9AB; }
+html.festive .game-layer, html.festive .game-loading { background: #FFF7EA; }
+html.festive .spinner { border-color: rgba(255, 214, 138, .3); border-top-color: #B01C26; }
+
+/* ---------- 魔术 ---------- */
+html.festive .magic {
+  background:
+    radial-gradient(120% 100% at 50% 0%, rgba(255, 198, 112, .26) 0%, rgba(255, 198, 112, 0) 60%),
+    linear-gradient(135deg, #B5222B 0%, #951522 55%, #7C0F1A 100%);
+}
+html.festive .magic-title {
+  color: #FFE9B8;
+  text-shadow: 0 4px 0 rgba(70, 8, 12, .38), 0 16px 36px rgba(38, 3, 7, .5);
+}
+html.festive .magic-quote { color: #FFD9A6; }
+html.festive .singers.light { background: rgba(255, 247, 233, .14); border-color: rgba(255, 214, 140, .42); }
+html.festive .singers.light .singers-label { background: linear-gradient(180deg, #E5A84C, #C7862E); }
+html.festive .singers.light b { color: #FFF4E2; }
+html.festive .singers.light i { color: #FFD98A; }
+html.festive .magic-hint { color: #F2C9AB; }
+html.festive .magic-ring { border-color: rgba(255, 214, 140, .28); }
+html.festive .mr2 { border-color: rgba(255, 170, 130, .3); }
+html.festive .spark { color: #FFD98A; }
+
+/* ---------- 结尾 ---------- */
+html.festive .ending-title {
+  color: #FFE9B8;
+  text-shadow: 0 4px 0 rgba(70, 8, 12, .35), 0 16px 38px rgba(38, 3, 7, .45);
+}
+html.festive .ending-sub { color: #FFE2BF; }
+html.festive .ending-text { color: #FFD9BC; }
+
+/* ---------- 底部导航 ---------- */
+html.festive #dock {
+  background: rgba(255, 246, 232, .96);
+  border-color: rgba(240, 200, 120, .75);
+  box-shadow: 0 22px 44px -20px rgba(40, 4, 8, .7);
+}
+html.festive .dock-btn.round { background: #FBEFD9; border-color: #EDD5A8; color: #B01C26; }
+html.festive .dock-btn.round:hover { background: #B01C26; color: #FFF3DC; border-color: transparent; }
+html.festive .dock-btn.pill { background: linear-gradient(180deg, #D8353A, #B01C26); color: #FFF3DC; }
+html.festive .dock-btn.pill:hover { background: linear-gradient(180deg, #E4494B, #BE242C); }
+html.festive #page-num { color: #9B5B4A; }
+html.festive #stage.game-mode #dock { background: rgba(255, 246, 232, .95); }
+html.festive #stage.game-mode #btn-exit { background: linear-gradient(180deg, #D8353A, #B01C26); color: #FFF3DC; }
+html.festive #stage.game-mode #btn-exit:hover { background: linear-gradient(180deg, #E4494B, #BE242C); }
+html.festive #stage.game-mode #btn-dir { background: #FFF9EF; color: #7A1218; border-color: #EAD5B0; }
+html.festive #stage.game-mode #btn-dir:hover { background: #FBEEDB; }
+
+/* ---------- 目录弹层 ---------- */
+html.festive #dir { background: rgba(46, 5, 10, .58); }
+html.festive .dir-panel {
+  background: #FFF8EC;
+  border-color: rgba(255, 230, 190, .75);
+  box-shadow: 0 60px 120px -40px rgba(16, 2, 4, .82);
+}
+html.festive .dir-head .eyebrow { color: #B2241F; }
+html.festive .dir-head h2 { color: #7A1218; }
+html.festive .dir-tip { color: #9B6A52; }
+html.festive .dir-close { background: #FFF1DB; border-color: #EBD2A6; color: #7A2320; }
+html.festive .dir-close:hover { background: #B01C26; color: #FFF3DC; border-color: transparent; }
+html.festive .dir-item { background: #FFFDF7; border-color: #EEDCC0; }
+html.festive .dir-item:hover { border-color: #E2B15D; box-shadow: 0 14px 24px -16px rgba(50, 5, 10, .45); }
+html.festive .dir-item.current { border-color: #C92A30; background: #FFF1E2; }
+html.festive .dir-icon { background: #FBE4D4; color: #A3231E; }
+html.festive .dir-item[data-type="game"] .dir-icon { background: #FDEBCB; color: #955B16; }
+html.festive .dir-item[data-type="magic"] .dir-icon { background: #FBE7C6; color: #9A5411; }
+html.festive .dir-item[data-type="opening"] .dir-icon,
+html.festive .dir-item[data-type="ending"] .dir-icon { background: #F9DFD2; color: #B03024; }
+html.festive .dir-name { color: #5B1418; }
+html.festive .dir-meta { color: #9B6B52; }
+html.festive .dir-kind { background: #F7E9D2; color: #8A3A2A; }
+html.festive .dir-item[data-type="magic"] .dir-kind { background: #FBE7C6; color: #9A5411; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lantern { animation: none; }
+}
