@@ -104,13 +104,36 @@
     return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
   }
 
-  // 线上访问时，个别网络访问 GitHub Pages 的大文件会很慢甚至卡住：
-  // 如果 6 秒内还没拿到可播放的数据，就自动切到镜像源（本地/离线时不会触发）
-  const AUDIO_MIRRORS = [
-    'https://ghfast.top/https://raw.githubusercontent.com/imz-a/gala-2027/main/',
-    'https://gcore.jsdelivr.net/gh/imz-a/gala-2027@main/',
-    'https://gh-proxy.com/https://raw.githubusercontent.com/imz-a/gala-2027/main/'
-  ];
+  // ---------- 音源自动测速 ----------
+  // 现场网络访问 GitHub Pages 的大文件常常很慢；页面打开时先对 64KB 小片段测速，
+  // 自动选最快的源；播放时若卡住，再按顺序逐个换下一个源（本地 / 离线时不会乱切）。
+  const SRC_ROOTS = {
+    local: '',
+    gcore: 'https://gcore.jsdelivr.net/gh/imz-a/gala-2027@main/',
+    jsdelivr: 'https://cdn.jsdelivr.net/gh/imz-a/gala-2027@main/',
+    ghfast: 'https://ghfast.top/https://raw.githubusercontent.com/imz-a/gala-2027/main/',
+    ghproxy: 'https://gh-proxy.com/https://raw.githubusercontent.com/imz-a/gala-2027/main/'
+  };
+  const PROBE_KEYS = ['local', 'gcore', 'jsdelivr'];  // 支持 CORS，可测速
+  const FALLBACK_KEYS = ['ghfast', 'ghproxy'];        // 不支持 CORS，只做备用
+  const PROBE_FILE = 'assets/audio/suyan.mp3';
+  const onGhPages = /(^|\.)github\.io$/.test(location.hostname);
+  let sourceOrder = ['local'].concat(PROBE_KEYS.slice(1), FALLBACK_KEYS);
+
+  function probeOne(key, timeoutMs) {
+    return new Promise(function (resolve) {
+      if (typeof fetch !== 'function') { resolve({ key: key, ok: false, ms: 1e9 }); return; }
+      const ctrl = ('AbortController' in window) ? new AbortController() : null;
+      const t0 = performance.now();
+      let done = false;
+      function finish(ok) { if (done) return; done = true; clearTimeout(timer); resolve({ key: key, ok: ok, ms: ok ? performance.now() - t0 : 1e9 }); }
+      const timer = setTimeout(function () { if (ctrl) ctrl.abort(); finish(false); }, timeoutMs);
+      fetch(SRC_ROOTS[key] + PROBE_FILE, { headers: { Range: 'bytes=0-65535' }, cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
+        .then(function (r) { if (!r.ok) throw new Error('http'); return r.arrayBuffer(); })
+        .then(function () { finish(true); })
+        .catch(function () { finish(false); });
+    });
+  }
 
   const players = Array.from(document.querySelectorAll('.player'));
   players.forEach(function (player) {
@@ -120,14 +143,18 @@
     const durEl = player.querySelector('.t-dur');
     const playBtn = player.querySelector('.play-btn');
     const replayBtn = player.querySelector('.replay-btn');
-    const localSrc = audio.getAttribute('src');
+    const file = audio.getAttribute('src');
     let seeking = false;
-    let srcStep = -1;      // -1 = 本地相对路径；0.. = 镜像下标
+    let tried = { local: true };   // HTML 初始 src 就是本地相对路径
+    let currentKey = 'local';
     let watchdog = 0;
-    let wantPlay = false;  // 用户希望正在播放（切源后要续播）
+    let wantPlay = false;          // 用户希望正在播放（换源后要续播）
 
     function clearWatchdog() {
       if (watchdog) { clearTimeout(watchdog); watchdog = 0; }
+    }
+    function hasUntried() {
+      return sourceOrder.some(function (k) { return !tried[k]; });
     }
     function armWatchdog(ms) {
       clearWatchdog();
@@ -135,21 +162,40 @@
         watchdog = 0;
         if (audio.readyState >= 3) return;        // 已有可播放数据
         if (audio.currentTime > 0.05) return;     // 已经在播了
-        switchSource();
+        nextSource();
       }, ms);
     }
-    function switchSource() {
+    function loadKey(key, resume) {
       clearWatchdog();
-      if (srcStep + 1 >= AUDIO_MIRRORS.length) return;
-      srcStep += 1;
-      audio.src = AUDIO_MIRRORS[srcStep] + localSrc;
+      currentKey = key;
+      tried[key] = true;
+      audio.src = SRC_ROOTS[key] + file;
       try { audio.load(); } catch (e) {}
-      if (wantPlay) {
+      if (resume) {
+        wantPlay = true;
         const p = audio.play();
         if (p && p.catch) p.catch(function () { wantPlay = false; });
       }
-      armWatchdog(8000);
+      armWatchdog(resume ? 7000 : 5000);
     }
+    function nextSource() {
+      clearWatchdog();
+      for (let i = 0; i < sourceOrder.length; i++) {
+        const k = sourceOrder[i];
+        if (!tried[k]) { loadKey(k, wantPlay); return; }
+      }
+    }
+    // 测速结果出来后：如果当前还是本地源、又还没能播，立刻换到最快的那个源
+    function onOrder() {
+      if (sourceOrder[0] === 'local') return;
+      if (currentKey !== 'local') return;
+      if (audio.currentTime > 0.05 || audio.readyState >= 3) return;
+      for (let i = 0; i < sourceOrder.length; i++) {
+        const k = sourceOrder[i];
+        if (k !== 'local' && !tried[k]) { loadKey(k, wantPlay); return; }
+      }
+    }
+
     audio.addEventListener('canplay', clearWatchdog);
     audio.addEventListener('loadeddata', clearWatchdog);
 
@@ -204,9 +250,9 @@
     });
     audio.addEventListener('durationchange', syncDur);
     audio.addEventListener('error', function () {
-      if (audio.currentTime < 0.05 && srcStep + 1 < AUDIO_MIRRORS.length) {
-        switchSource();
-      } else {
+      if (audio.currentTime < 0.05 && hasUntried()) {
+        nextSource();
+      } else if (!hasUntried()) {
         durEl.textContent = '--:--';
       }
     });
@@ -249,7 +295,21 @@
 
     player._reset = resetPlayer;
     player._arm = armWatchdog;
+    player._onOrder = onOrder;
   });
+
+  // 只在 GitHub Pages 线上访问时测速；本地/离线直接用本地文件
+  if (onGhPages) {
+    Promise.all(PROBE_KEYS.map(function (k) { return probeOne(k, 2500); })).then(function (res) {
+      const ok = res.filter(function (r) { return r.ok; })
+        .sort(function (a, b) { return a.ms - b.ms; })
+        .map(function (r) { return r.key; });
+      const bad = res.filter(function (r) { return !r.ok; }).map(function (r) { return r.key; });
+      const rest = FALLBACK_KEYS.concat(bad).filter(function (k) { return ok.indexOf(k) === -1; });
+      sourceOrder = ok.concat(rest);
+      players.forEach(function (p) { if (p._onOrder) p._onOrder(); });
+    }).catch(function () {});
+  }
 
   function pauseAllAudio(reset) {
     players.forEach(function (p) {
@@ -348,13 +408,23 @@
 
   function preloadSlideAudio(s) {
     s.querySelectorAll('audio').forEach(function (a) {
+      const pl = a.closest('.player');
       if (a.preload !== 'auto') {
         a.preload = 'auto';
         try { a.load(); } catch (e) {}
       }
-      const pl = a.closest('.player');
-      if (pl && pl._arm) pl._arm(5000);
+      if (pl && pl._arm && a.readyState < 3) pl._arm(4500);
     });
+  }
+
+  // 提前把「下一首要唱的歌」也缓冲上（例如看着素颜时，后台已经在预载成都）
+  function preloadUpcomingSong(fromIndex) {
+    for (let i = fromIndex + 1; i < slides.length; i++) {
+      if (slides[i].querySelector('.player audio')) {
+        preloadSlideAudio(slides[i]);
+        return;
+      }
+    }
   }
 
   function goTo(newIndex, dir) {
@@ -391,6 +461,7 @@
     cur = newIndex;
     updateChrome();
     preloadSlideAudio(next);
+    preloadUpcomingSong(newIndex);
   }
 
   function goToId(id) {
@@ -519,6 +590,7 @@
       preloadSlideAudio(slides[idx]);
     }
     updateChrome();
+    preloadUpcomingSong(cur);
     syncFs();
   })();
 

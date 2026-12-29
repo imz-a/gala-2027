@@ -28,6 +28,11 @@
   var audio = new Audio();
   audio.preload = 'auto';
 
+  // 音频地址：线上由 audio-base.js 测速选出最快的源；本地为相对路径
+  function audioUrl(file) {
+    return (window.GUESS_AUDIO_BASE || '') + file;
+  }
+
   function fmtTime(sec) {
     sec = Math.max(0, sec || 0);
     var m = Math.floor(sec / 60), s = Math.floor(sec % 60);
@@ -220,7 +225,7 @@
       if (!s || preloadMap[s.file]) continue;
       var a = new Audio();
       a.preload = 'auto';
-      a.src = s.file;
+      a.src = audioUrl(s.file);
       preloadMap[s.file] = a;
     }
   }
@@ -259,7 +264,7 @@
 
     // 播放
     audio.pause();
-    audio.src = song.file;
+    audio.src = audioUrl(song.file);
     try { audio.currentTime = 0; } catch (e) {}
     var p = audio.play();
     if (p && p.catch) {
@@ -479,7 +484,7 @@
       return;
     }
     activeResultFile = song.file;
-    audio.src = song.file;
+    audio.src = audioUrl(song.file);
     try { audio.currentTime = 0; } catch (e) {}
     var p = audio.play();
     if (p && p.catch) p.catch(function () {});
