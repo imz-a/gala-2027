@@ -2049,10 +2049,8 @@
       }
     });
     render();
-    // 空闲时把全部童年照提前载入（总大小约 1.4MB），答题切换时不用再等网络
-    const warmPhotos = () => prefetchPhotos(state.library);
-    if (window.requestIdleCallback) window.requestIdleCallback(warmPhotos, { timeout: 1500 });
-    else window.setTimeout(warmPhotos, 300);
+    // 立刻在后台把全部童年照下载成 Blob（总大小约 1.4MB，4 路并发），答题切换时不用再等网络
+    prefetchPhotos(state.library);
   }
 
   init();
