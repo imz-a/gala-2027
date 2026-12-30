@@ -29,7 +29,7 @@ window.DEMO_CLASSMATES = [
   { id: 'c26', demo: true, name: '张容韬', age: '', photo: 'assets/classmates/c26.jpg', nowPhoto: '', hints: ['', '', ''], funFact: '' },
   { id: 'c27', demo: true, name: '廉佳辉', age: '', photo: 'assets/classmates/c27.jpg', nowPhoto: '', hints: ['', '', ''], funFact: '' },
   { id: 'c28', demo: true, name: '王烁', age: '', photo: 'assets/classmates/c28.jpg', nowPhoto: '', hints: ['', '', ''], funFact: '' },
-  { id: 'c29', demo: true, name: '熊子寒', age: '', photo: 'assets/classmates/c29.jpg', nowPhoto: '', hints: ['', '', ''], funFact: '' },
+  { id: 'c29', demo: true, name: '熊子寒', age: '', photo: 'assets/classmates/c29.jpg?v=2', nowPhoto: '', hints: ['', '', ''], funFact: '' },
   { id: 'c30', demo: true, name: '孙林曦', age: '', photo: 'assets/classmates/c30.jpg', nowPhoto: '', hints: ['', '', ''], funFact: '' }
 ];
 
