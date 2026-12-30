@@ -133,6 +133,7 @@ button { font-family: inherit; }
   font-size: 15px; font-weight: 700; letter-spacing: .04em; cursor: pointer;
   transition: .18s ease;
 }
+a.chip-btn { text-decoration: none; }
 .chip-btn:hover { background: #fff; color: var(--ink); transform: translateY(-1px); box-shadow: 0 12px 22px -18px rgba(35, 51, 44, .4); }
 .chip-btn:active { transform: scale(.96); }
 .chip-btn.icon-only { width: 42px; padding: 0; justify-content: center; }

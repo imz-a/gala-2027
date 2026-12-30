@@ -1,0 +1,1685 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>话筒扩音台 · 大疆麦克风 → 电脑音响</title>
+<meta name="description" content="把大疆麦克风的声音实时直通到电脑音响的超低延迟网页工具：原声直通、无音效处理，支持设备选择、音量调节与一键静音。">
+<meta name="theme-color" content="#0f090a">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23150c0d'/%3E%3Crect x='25' y='12' width='14' height='24' rx='7' fill='%23ff5a45'/%3E%3Cpath d='M18 29a14 14 0 0 0 28 0' fill='none' stroke='%23ffcf87' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M32 43v9' stroke='%23ffcf87' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+/* ============================================================
+   话筒扩音台（GALA 2027 · MIC MONITOR）
+   方向：舞台调音台 / 工业实用 —— 暖黑底、单一朱红强调色、
+   宋体大标题 + 窄体仪表数字；核心记忆点是大圆钮与实时声波带。
+   ============================================================ */
+:root {
+  --bg: #0f090a;
+  --surface: rgba(34, 23, 22, 0.78);
+  --surface-solid: #1b1212;
+  --line: rgba(255, 226, 196, 0.115);
+  --line-strong: rgba(255, 226, 196, 0.24);
+  --text: #f8f0e4;
+  --text-2: #cbb8aa;
+  --text-3: #a3938a;
+  --accent: #ff5a45;
+  --accent-hot: #ff7d5c;
+  --accent-deep: #b9201a;
+  --good: #7fe0b4;
+  --warn: #ffc06a;
+  --bad: #ff6b5e;
+
+  --radius-xl: 28px;
+  --radius-lg: 18px;
+  --radius-md: 13px;
+
+  --font-body: "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --font-display: "STZhongsong", "Songti SC", "Source Han Serif SC", "Noto Serif SC", "SimSun", serif;
+  --font-num: "Bahnschrift", "DIN Alternate", "Agency FB", "Segoe UI", sans-serif;
+
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --shadow-panel: 0 28px 70px -36px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 236, 214, 0.06);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  background:
+    radial-gradient(1100px 640px at 8% -12%, rgba(196, 45, 34, 0.36), transparent 62%),
+    radial-gradient(920px 540px at 97% 2%, rgba(255, 165, 86, 0.12), transparent 60%),
+    radial-gradient(1000px 720px at 52% 114%, rgba(112, 24, 27, 0.34), transparent 64%),
+    var(--bg);
+  background-attachment: fixed;
+}
+[hidden] { display: none !important; }
+a { color: inherit; text-decoration: none; }
+button, select, input { font: inherit; color: inherit; }
+button { -webkit-tap-highlight-color: transparent; }
+::selection { background: rgba(255, 90, 69, 0.4); color: #fff8ee; }
+:focus-visible { outline: 2px solid var(--accent-hot); outline-offset: 3px; }
+
+/* ---------- 背景氛围 ---------- */
+.bg-layer { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.bg-layer::before {
+  content: ""; position: absolute; inset: 0; opacity: 0.055; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.bg-arc {
+  position: absolute; right: -22vw; top: -28vw; width: 68vw; height: 68vw; border-radius: 50%;
+  border: 1px solid rgba(255, 188, 140, 0.07);
+  box-shadow: 0 0 0 7vw rgba(255, 150, 108, 0.018), 0 0 0 14vw rgba(255, 150, 108, 0.013);
+}
+.bg-glyph {
+  position: absolute; left: -4vw; bottom: -11vw; line-height: 1;
+  font-family: var(--font-display); font-size: 36vw; font-weight: 700;
+  color: transparent; -webkit-text-stroke: 1.5px rgba(255, 220, 190, 0.065);
+  user-select: none;
+}
+
+/* ---------- 入场编排 ---------- */
+.reveal { opacity: 0; transform: translateY(20px); animation: rise 0.75s var(--ease) forwards; animation-delay: var(--d, 0s); }
+@keyframes rise { to { opacity: 1; transform: none; } }
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes ripple {
+  0% { transform: scale(0.94); opacity: 0.65; }
+  100% { transform: scale(1.22); opacity: 0; }
+}
+
+/* ---------- 顶栏 ---------- */
+.topbar {
+  position: relative; z-index: 5; max-width: 1360px; margin: 0 auto;
+  padding: 22px 32px 8px; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+}
+.brand { display: inline-flex; align-items: center; gap: 12px; }
+.brand-seal {
+  width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center;
+  font-family: var(--font-display); font-size: 23px; font-weight: 700; color: #fff4e4;
+  background: linear-gradient(150deg, #ff6b4d 0%, #d93424 55%, #8f1512 100%);
+  border: 1px solid rgba(255, 214, 160, 0.42);
+  box-shadow: 0 10px 22px -10px rgba(255, 80, 50, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.26);
+  transition: transform 0.22s var(--ease);
+}
+.brand:hover .brand-seal { transform: rotate(-5deg) scale(1.04); }
+.brand-text { display: flex; flex-direction: column; gap: 4px; line-height: 1; }
+.brand-text b { font-family: var(--font-display); font-size: 19px; font-weight: 700; letter-spacing: 0.12em; color: var(--text); }
+.brand-text small { font-family: var(--font-num); font-size: 10px; letter-spacing: 0.24em; color: var(--text-3); }
+.back-link {
+  display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px;
+  border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 240, 224, 0.035);
+  font-size: 13px; font-weight: 600; color: var(--text-2); letter-spacing: 0.04em;
+  transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease, transform 0.18s var(--ease);
+}
+.back-link:hover { color: var(--text); border-color: var(--line-strong); background: rgba(255, 240, 224, 0.07); transform: translateX(-2px); }
+
+/* ---------- 页面容器 / 标题 ---------- */
+.wrap { position: relative; z-index: 3; max-width: 1360px; margin: 0 auto; padding: 0 32px 24px; }
+.intro { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px 32px; padding-top: 22px; flex-wrap: wrap; }
+.eyebrow {
+  margin: 0 0 12px; display: flex; align-items: center; gap: 10px;
+  font-family: var(--font-num); font-size: 12px; font-weight: 600; letter-spacing: 0.2em;
+  color: var(--text-2); text-transform: uppercase;
+}
+.eyebrow::before { content: ""; width: 26px; height: 1px; background: var(--accent); }
+h1 {
+  margin: 0; font-family: var(--font-display); font-weight: 700;
+  font-size: clamp(34px, 3.9vw, 54px); line-height: 1.1; letter-spacing: 0.02em;
+  color: var(--text); text-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+}
+h1 em { font-style: normal; color: var(--accent-hot); position: relative; padding: 0 0.05em; }
+h1 em::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0.03em; height: 0.08em;
+  background: linear-gradient(90deg, var(--accent), transparent); opacity: 0.7; border-radius: 999px;
+}
+.lede { margin: 0 0 7px; max-width: 420px; font-size: 14px; line-height: 1.75; color: var(--text-2); letter-spacing: 0.01em; }
+
+/* ---------- 主控制台布局 ---------- */
+.console-grid {
+  display: grid; grid-template-columns: minmax(0, 1.17fr) minmax(340px, 0.83fr);
+  gap: 18px; align-items: stretch; margin-top: 18px;
+}
+.panel {
+  position: relative; border-radius: var(--radius-xl); border: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(46, 31, 29, 0.8), rgba(22, 14, 14, 0.84));
+  box-shadow: var(--shadow-panel);
+  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+}
+
+/* ---------- 左：舞台 ---------- */
+.stage { padding: 19px 24px 17px; overflow: hidden; isolation: isolate; }
+.stage::before {
+  content: ""; position: absolute; inset: 0 0 auto 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 210, 170, 0.4), transparent);
+}
+.stage::after {
+  content: ""; position: absolute; left: 14%; right: 14%; top: 10%; height: 330px; z-index: 0;
+  background: radial-gradient(closest-side, rgba(255, 96, 66, 0.28), transparent 72%);
+  opacity: var(--energy, 0); transition: opacity 0.18s ease; pointer-events: none;
+}
+.stage > * { position: relative; z-index: 1; }
+.stage-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.status-pill {
+  display: inline-flex; align-items: center; gap: 8px; height: 31px; padding: 0 13px;
+  border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 240, 224, 0.04);
+  font-size: 12px; font-weight: 700; letter-spacing: 0.1em; color: var(--text-2); white-space: nowrap;
+  transition: color 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+}
+.status-pill i { width: 8px; height: 8px; border-radius: 50%; background: var(--text-3); flex: 0 0 auto; transition: background 0.25s ease, box-shadow 0.25s ease; }
+.status-pill[data-tone="starting"] i { background: var(--warn); animation: blink 1s infinite; }
+.status-pill[data-tone="live"] { color: #ffd9cf; border-color: rgba(255, 90, 69, 0.38); background: rgba(255, 90, 69, 0.12); }
+.status-pill[data-tone="live"] i { background: var(--accent); box-shadow: 0 0 0 4px rgba(255, 90, 69, 0.22); animation: blink 1.6s infinite; }
+.status-pill[data-tone="muted"] { color: var(--warn); border-color: rgba(255, 192, 106, 0.36); background: rgba(255, 192, 106, 0.1); }
+.status-pill[data-tone="muted"] i { background: var(--warn); }
+.stage-tags { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.stage-tags span {
+  font-size: 11px; letter-spacing: 0.08em; color: var(--text-3); padding: 4px 9px; white-space: nowrap;
+  border-radius: 999px; border: 1px solid rgba(255, 226, 196, 0.09); background: rgba(255, 240, 224, 0.025);
+}
+
+/* 信号链路 */
+.chain {
+  display: grid; grid-template-columns: minmax(0, 1fr) 40px 196px 40px minmax(0, 1fr);
+  align-items: center; margin-top: 8px;
+}
+.chain-arrow { position: relative; height: 1px; margin: 0 2px; background: linear-gradient(90deg, rgba(255, 190, 140, 0.1), rgba(255, 190, 140, 0.34)); }
+.chain-arrow::after {
+  content: ""; position: absolute; top: 50%; right: 1px; width: 5px; height: 5px;
+  border-top: 1px solid rgba(255, 190, 140, 0.6); border-right: 1px solid rgba(255, 190, 140, 0.6);
+  transform: translateY(-50%) rotate(45deg);
+}
+.node {
+  min-width: 0; padding: 12px 14px; border-radius: 15px;
+  border: 1px solid rgba(255, 226, 196, 0.09);
+  background: linear-gradient(180deg, rgba(255, 240, 224, 0.05), rgba(255, 240, 224, 0.02));
+}
+.node-k {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  font-family: var(--font-num); font-size: 10.5px; letter-spacing: 0.18em; color: var(--text-3);
+}
+.node-k i { width: 6px; height: 6px; border-radius: 50%; background: var(--text-3); opacity: 0.55; flex: 0 0 auto; transition: background 0.25s ease, box-shadow 0.25s ease, opacity 0.25s ease; }
+.stage[data-state="running"] .node-in .node-k i { background: var(--good); opacity: 1; box-shadow: 0 0 8px rgba(127, 224, 180, 0.8); }
+.stage[data-state="running"] .node-out .node-k i { background: var(--accent); opacity: 1; box-shadow: 0 0 8px rgba(255, 90, 69, 0.8); }
+.stage[data-state="running"].is-muted .node-out .node-k i { background: var(--warn); box-shadow: 0 0 8px rgba(255, 192, 106, 0.7); }
+.node strong {
+  display: block; margin-top: 7px; font-size: 14px; font-weight: 700; letter-spacing: 0.01em; color: var(--text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.node small { display: block; margin-top: 3px; font-size: 11.5px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.node-out { text-align: right; }
+.node-out .node-k { flex-direction: row-reverse; }
+
+/* 大圆钮 */
+.dial { position: relative; width: 196px; height: 186px; display: grid; place-items: center; justify-self: center; }
+.dial::before {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 190px; height: 190px; margin: -95px 0 0 -95px; border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0deg 40deg, rgba(255, 122, 84, 0.42) 110deg, transparent 170deg 360deg);
+  filter: blur(16px); opacity: 0.3; transition: opacity 0.3s ease;
+}
+.stage[data-state="running"]:not(.is-muted) .dial::before { opacity: 0.85; animation: spin 8s linear infinite; }
+.ring {
+  position: absolute; left: 50%; top: 50%; border-radius: 50%; pointer-events: none;
+  width: 160px; height: 160px; margin: -80px 0 0 -80px;
+  border: 1px solid rgba(255, 196, 140, 0.16); box-shadow: inset 0 0 28px rgba(255, 90, 69, 0.07);
+}
+.ring.r2 { width: 188px; height: 188px; margin: -94px 0 0 -94px; border-style: dashed; border-color: rgba(255, 196, 140, 0.14); }
+.stage[data-state="running"]:not(.is-muted) .ring { animation: ripple 2.6s var(--ease) infinite; }
+.stage[data-state="running"]:not(.is-muted) .ring.r2 { animation-delay: 0.9s; }
+.hero-btn {
+  position: relative; z-index: 2; width: 136px; height: 136px; padding: 0; border-radius: 50%;
+  border: 1px solid rgba(255, 224, 190, 0.34); cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  color: #fff6ea;
+  background: radial-gradient(circle at 34% 26%, #ff8a62 0%, #ed4630 48%, #9b1915 100%);
+  box-shadow: 0 24px 46px -18px rgba(255, 75, 45, 0.7), inset 0 2px 0 rgba(255, 255, 255, 0.3), inset 0 -12px 26px rgba(70, 4, 4, 0.38);
+  transition: transform 0.22s var(--ease), box-shadow 0.22s var(--ease), background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+  -webkit-user-select: none; user-select: none;
+}
+.hero-btn:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.025);
+  box-shadow: 0 28px 52px -18px rgba(255, 75, 45, 0.78), inset 0 2px 0 rgba(255, 255, 255, 0.34), inset 0 -12px 26px rgba(70, 4, 4, 0.38);
+}
+.hero-btn:active:not(:disabled) { transform: scale(0.965); }
+.hero-btn:disabled { cursor: wait; opacity: 0.86; }
+.hero-ico { display: none; align-items: center; justify-content: center; }
+.hero-ico svg { width: 33px; height: 33px; display: block; }
+.hero-label { font-size: 14px; font-weight: 800; letter-spacing: 0.14em; padding-left: 0.14em; line-height: 1.2; white-space: nowrap; }
+.stage[data-state="idle"] .ico-start, .stage[data-state="starting"] .ico-start { display: flex; }
+.stage[data-state="running"]:not(.is-muted) .ico-mute { display: flex; }
+.stage[data-state="running"].is-muted .ico-unmute { display: flex; }
+/* 扩音中（未静音）：深色玻璃钮，靠流动光晕表达“活着” */
+.stage[data-state="running"]:not(.is-muted) .hero-btn {
+  color: #ffeadf; border-color: rgba(255, 122, 92, 0.5);
+  background: radial-gradient(circle at 34% 26%, #3d2b27 0%, #241817 55%, #170f0f 100%);
+  box-shadow: 0 18px 44px -18px rgba(255, 75, 45, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 0 0 6px rgba(255, 90, 69, 0.08);
+}
+.stage[data-state="running"]:not(.is-muted) .hero-btn:hover { border-color: rgba(255, 140, 110, 0.8); }
+/* 已静音：暖纸色按钮，和扩音状态一眼区分 */
+.stage[data-state="running"].is-muted .hero-btn {
+  color: #2c1a15; border-color: rgba(255, 255, 255, 0.6);
+  background: radial-gradient(circle at 34% 26%, #fff8ec 0%, #f1dfc4 58%, #c9ae8d 100%);
+  box-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.75), inset 0 2px 0 rgba(255, 255, 255, 0.8), inset 0 -10px 22px rgba(110, 74, 45, 0.25);
+}
+.stage-hint { margin: 2px 0 10px; min-height: 20px; text-align: center; font-size: 12.5px; color: var(--text-3); letter-spacing: 0.02em; }
+
+/* 波形与电平表 */
+.scope {
+  position: relative; height: 72px; margin-top: 0; border-radius: 14px; overflow: hidden;
+  border: 1px solid rgba(255, 226, 196, 0.08);
+  background: rgba(8, 5, 5, 0.42) linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent);
+}
+.scope canvas { display: block; width: 100%; height: 100%; }
+.scope-tag {
+  position: absolute; left: 12px; top: 8px; pointer-events: none;
+  font-family: var(--font-num); font-size: 10px; letter-spacing: 0.18em; color: var(--text-3);
+  transition: color 0.25s ease;
+}
+.scope.is-live .scope-tag { color: var(--accent-hot); }
+.level-row { display: flex; align-items: center; gap: 12px; margin-top: 11px; }
+.level-tag { font-family: var(--font-num); font-size: 10.5px; letter-spacing: 0.18em; color: var(--text-3); flex: 0 0 auto; }
+.meter { position: relative; flex: 1 1 auto; height: 12px; min-width: 0; }
+.meter::before, .meter-fill {
+  content: ""; position: absolute; inset: 0;
+  -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 7px, transparent 7px 10px);
+  mask-image: repeating-linear-gradient(90deg, #000 0 7px, transparent 7px 10px);
+}
+.meter::before { background: rgba(255, 240, 224, 0.13); }
+.meter-fill {
+  background: linear-gradient(90deg, #6fd5aa 0%, #f5c978 68%, #ff5644 92%);
+  transform-origin: left center; transform: scaleX(var(--lvl, 0));
+  transition: transform 0.06s linear;
+}
+.meter-peak {
+  position: absolute; top: -4px; bottom: -4px; width: 2px; left: calc(var(--peak, 0) * 100%);
+  background: var(--text); border-radius: 2px; opacity: 0.85; transform: translateX(-1px);
+  box-shadow: 0 0 8px rgba(255, 240, 224, 0.55); transition: left 0.06s linear;
+}
+.db {
+  flex: 0 0 auto; width: 74px; text-align: right; white-space: nowrap;
+  font-family: var(--font-num); font-size: 13px; font-variant-numeric: tabular-nums; color: var(--text-2);
+}
+.level-row.clip .db { color: var(--bad); font-weight: 700; letter-spacing: 0.08em; }
+
+/* 延迟仪表 */
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255, 226, 196, 0.08);
+}
+.stat { min-width: 0; padding: 0 14px; border-left: 1px solid rgba(255, 226, 196, 0.08); }
+.stat:first-child { border-left: 0; padding-left: 2px; }
+.stat > span { display: block; font-size: 11px; letter-spacing: 0.1em; color: var(--text-3); white-space: nowrap; }
+.stat strong {
+  display: block; margin-top: 4px; white-space: nowrap;
+  font-family: var(--font-num); font-weight: 600; font-size: 21px; line-height: 1.15;
+  font-variant-numeric: tabular-nums; color: var(--text);
+}
+.stat-total .val { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 6px; margin-top: 4px; }
+.stat-total .val strong { margin-top: 0; display: inline-block; }
+.grade {
+  display: inline-flex; align-items: center; font-style: normal; font-size: 10.5px; font-weight: 700;
+  letter-spacing: 0.06em; padding: 2px 7px; border-radius: 999px; border: 1px solid transparent; white-space: nowrap;
+}
+.stat[data-tone="good"] strong { color: var(--good); }
+.stat[data-tone="good"] .grade { color: var(--good); background: rgba(127, 224, 180, 0.1); border-color: rgba(127, 224, 180, 0.24); }
+.stat[data-tone="mid"] strong { color: var(--warn); }
+.stat[data-tone="mid"] .grade { color: var(--warn); background: rgba(255, 192, 106, 0.1); border-color: rgba(255, 192, 106, 0.24); }
+.stat[data-tone="warn"] strong { color: var(--bad); }
+.stat[data-tone="warn"] .grade { color: var(--bad); background: rgba(255, 107, 94, 0.12); border-color: rgba(255, 107, 94, 0.28); }
+.stats-note { margin: 7px 0 0; font-size: 10.5px; line-height: 1.5; color: var(--text-3); }
+.stats-note.warn { color: var(--warn); }
+
+/* ---------- 右：调音台 ---------- */
+.mixer { padding: 19px 22px 16px; display: flex; flex-direction: column; }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 13px; }
+.panel-head h2 { margin: 0; font-family: var(--font-display); font-size: 22px; font-weight: 700; letter-spacing: 0.08em; color: var(--text); }
+.mono-tag { font-family: var(--font-num); font-size: 10.5px; letter-spacing: 0.22em; color: var(--text-3); padding: 4px 8px; border-radius: 6px; border: 1px solid var(--line); }
+.field { margin-bottom: 12px; }
+.field-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; min-height: 22px; }
+.field-head label { display: inline-flex; align-items: baseline; gap: 8px; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; color: var(--text-2); cursor: pointer; }
+.field-head label em { font-style: normal; font-family: var(--font-num); font-size: 10px; letter-spacing: 0.18em; color: var(--text-3); }
+.field-tag {
+  display: inline-flex; align-items: center; height: 21px; padding: 0 8px; border-radius: 999px;
+  font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; white-space: nowrap;
+  color: var(--good); background: rgba(127, 224, 180, 0.1); border: 1px solid rgba(127, 224, 180, 0.24);
+}
+.field-tag[data-tone="plain"] { color: var(--text-2); background: rgba(255, 240, 224, 0.06); border-color: var(--line); }
+.field-tag[data-tone="warn"] { color: var(--warn); background: rgba(255, 192, 106, 0.1); border-color: rgba(255, 192, 106, 0.24); }
+.select-wrap { position: relative; }
+.select-wrap select {
+  -webkit-appearance: none; appearance: none; width: 100%; height: 45px; padding: 0 40px 0 13px;
+  border-radius: 12px; border: 1px solid var(--line); background: rgba(10, 7, 7, 0.55);
+  color: var(--text); font-size: 13.5px; font-weight: 600; letter-spacing: 0.01em; cursor: pointer;
+  text-overflow: ellipsis; transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+.select-wrap select:hover:not(:disabled) { border-color: var(--line-strong); background: rgba(10, 7, 7, 0.72); }
+.select-wrap select:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(255, 90, 69, 0.24); }
+.select-wrap select:disabled { opacity: 0.5; cursor: not-allowed; }
+.select-wrap select option { background: #1c1313; color: #f8f0e4; }
+.select-wrap svg { position: absolute; right: 13px; top: 50%; width: 16px; height: 16px; margin-top: -8px; color: var(--text-3); pointer-events: none; }
+.out-warn {
+  margin: -4px 0 12px; padding: 8px 10px; border-radius: 10px; font-size: 11.5px; line-height: 1.6;
+  color: var(--warn); background: rgba(255, 192, 106, 0.08); border: 1px solid rgba(255, 192, 106, 0.2);
+}
+.out-warn[data-tone="info"] { color: var(--text-2); background: rgba(255, 240, 224, 0.04); border-color: var(--line); }
+
+.volume { margin-top: 2px; margin-bottom: 2px; }
+.vol-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 7px; }
+.vol-head label { font-size: 13px; font-weight: 600; letter-spacing: 0.04em; color: var(--text-2); cursor: pointer; }
+.vol-head output { font-family: var(--font-num); font-size: 15px; font-weight: 600; letter-spacing: 0.02em; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+input[type="range"] {
+  -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 28px; margin: 0;
+  background: transparent; cursor: pointer;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px; border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent) 0%, var(--accent-hot) var(--fill, 50%), rgba(255, 240, 224, 0.13) var(--fill, 50%));
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 22px; height: 22px; margin-top: -8px; border-radius: 50%;
+  background: #fff3e2; border: 1px solid rgba(60, 30, 20, 0.25);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.35);
+  transition: transform 0.15s ease;
+}
+input[type="range"]:hover::-webkit-slider-thumb { transform: scale(1.08); }
+input[type="range"]:active::-webkit-slider-thumb { transform: scale(0.96); }
+input[type="range"]::-moz-range-track { height: 6px; border-radius: 999px; background: rgba(255, 240, 224, 0.13); }
+input[type="range"]::-moz-range-progress { height: 6px; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--accent-hot)); }
+input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: #fff3e2; border: 1px solid rgba(60, 30, 20, 0.25); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55); }
+input[type="range"]:focus-visible { outline: 2px solid var(--accent-hot); outline-offset: 4px; border-radius: 10px; }
+.range-scale { display: flex; justify-content: space-between; margin-top: -2px; font-family: var(--font-num); font-size: 10.5px; letter-spacing: 0.06em; color: var(--text-3); }
+
+.actions { display: flex; gap: 9px; margin-top: auto; padding-top: 13px; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 45px;
+  border-radius: 12px; border: 1px solid transparent; cursor: pointer; white-space: nowrap;
+  font-family: var(--font-body); font-size: 13.5px; font-weight: 700; letter-spacing: 0.05em;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.15s var(--ease), opacity 0.18s ease;
+}
+.btn:active:not(:disabled) { transform: scale(0.98); }
+.btn-stop { flex: 1 1 auto; color: var(--text); background: rgba(255, 240, 224, 0.07); border-color: var(--line); }
+.btn-stop:hover:not(:disabled) { background: rgba(255, 90, 69, 0.14); border-color: rgba(255, 90, 69, 0.42); color: #ffd9d0; }
+.btn-stop:disabled { opacity: 0.36; cursor: not-allowed; }
+.stop-square { width: 9px; height: 9px; border-radius: 2px; background: currentColor; flex: 0 0 auto; }
+.btn-ghost { flex: 0 0 auto; padding: 0 15px; color: var(--text-2); background: transparent; border-color: var(--line); }
+.btn-ghost:hover:not(:disabled) { color: var(--text); background: rgba(255, 240, 224, 0.05); border-color: var(--line-strong); }
+.btn-ghost:disabled { opacity: 0.45; cursor: wait; }
+.alert {
+  margin-top: 11px; padding: 10px 12px; border-radius: 12px; font-size: 12.5px; line-height: 1.65;
+  color: #ffd6cc; background: rgba(255, 90, 69, 0.11); border: 1px solid rgba(255, 90, 69, 0.32);
+}
+.fineprint { margin: 12px 0 0; padding-top: 11px; border-top: 1px dashed var(--line); font-size: 11px; line-height: 1.65; color: var(--text-3); }
+
+/* ---------- 底部指南（三栏编辑式，不做同样的卡片） ---------- */
+.guides {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 18px; padding-top: 16px; border-top: 1px solid rgba(255, 226, 196, 0.09);
+}
+.guide { padding: 0 24px; border-left: 1px solid rgba(255, 226, 196, 0.08); min-width: 0; }
+.guide:first-child { padding-left: 2px; border-left: 0; }
+.guide:last-child { padding-right: 2px; }
+.guide-top { display: flex; align-items: baseline; gap: 10px; margin-bottom: 5px; }
+.guide-no { font-family: var(--font-num); font-size: 12px; font-weight: 600; letter-spacing: 0.14em; color: var(--accent-hot); }
+.guide h3 { margin: 0; font-family: var(--font-display); font-size: 18px; font-weight: 700; letter-spacing: 0.06em; color: var(--text); }
+.guide p { margin: 0; font-size: 12.5px; line-height: 1.78; color: var(--text-2); }
+.guide.warn .guide-no { color: var(--warn); }
+.guide.warn h3 { color: #ffe0ce; }
+.foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px 18px; flex-wrap: wrap;
+  margin-top: 15px; font-size: 11px; letter-spacing: 0.04em; color: var(--text-3);
+}
+.foot b { font-weight: 600; color: var(--text-2); }
+
+/* ---------- 吐司 ---------- */
+.toast {
+  position: fixed; left: 50%; bottom: 24px; z-index: 90; max-width: calc(100vw - 32px);
+  padding: 10px 18px; border-radius: 20px; text-align: center; line-height: 1.5;
+  color: var(--text); font-size: 13px; font-weight: 600; letter-spacing: 0.03em;
+  background: rgba(30, 20, 19, 0.95); border: 1px solid rgba(255, 220, 190, 0.2);
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.85);
+  opacity: 0; transform: translate(-50%, 14px); pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s var(--ease);
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 1080px) {
+  .console-grid { grid-template-columns: 1fr; }
+  .lede { max-width: 560px; }
+  .actions { margin-top: 4px; }
+}
+@media (max-width: 760px) {
+  .topbar { padding: 15px 16px 6px; }
+  .wrap { padding: 0 16px 20px; }
+  .intro { padding-top: 12px; gap: 8px; }
+  .eyebrow { font-size: 10.5px; margin-bottom: 9px; }
+  .lede { font-size: 13px; line-height: 1.7; }
+  .console-grid { margin-top: 14px; gap: 12px; }
+  .stage { padding: 15px 15px 13px; border-radius: 22px; }
+  .mixer { padding: 15px 15px 13px; border-radius: 22px; }
+  .chain { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 9px; margin-top: 8px; }
+  .dial { grid-column: 1 / -1; grid-row: 1; width: 178px; height: 172px; justify-self: center; }
+  .chain-arrow { display: none; }
+  .node-in { grid-column: 1; grid-row: 2; }
+  .node-out { grid-column: 2; grid-row: 2; text-align: left; }
+  .node-out .node-k { flex-direction: row; }
+  .node { padding: 10px 11px; }
+  .node strong { font-size: 13px; }
+  .hero-btn { width: 124px; height: 124px; }
+  .ring { width: 148px; height: 148px; margin: -74px 0 0 -74px; }
+  .ring.r2 { width: 172px; height: 172px; margin: -86px 0 0 -86px; }
+  .dial::before { width: 174px; height: 174px; margin: -87px 0 0 -87px; }
+  .scope { height: 64px; }
+  .guides { grid-template-columns: 1fr; gap: 0; margin-top: 14px; padding-top: 13px; }
+  .guide { padding: 0; border-left: 0; }
+  .guide + .guide { margin-top: 11px; padding-top: 11px; border-top: 1px dashed var(--line); }
+  .guide h3 { font-size: 17px; }
+  .foot { margin-top: 12px; }
+}
+@media (max-width: 520px) {
+  .stage-tags span:nth-child(n+2) { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 11px; }
+  .stat:nth-child(3) { border-left: 0; padding-left: 2px; }
+  .brand-text small { display: none; }
+  .brand-text b { font-size: 17px; }
+  .back-link { height: 38px; padding: 0 12px; font-size: 12px; }
+  .stage-hint { font-size: 11.5px; }
+  .db { width: 68px; font-size: 12px; }
+}
+
+/* ---------- 动效降级 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal { opacity: 1; transform: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="bg-layer" aria-hidden="true">
+  <span class="bg-arc"></span>
+  <span class="bg-glyph">声</span>
+</div>
+
+<header class="topbar">
+  <a class="brand" href="../index.html" aria-label="高三（10）班 2027 元旦联欢会 · 话筒扩音台">
+    <span class="brand-seal" aria-hidden="true">声</span>
+    <span class="brand-text">
+      <b>话筒扩音台</b>
+      <small>GALA 2027 · MIC MONITOR</small>
+    </span>
+  </a>
+  <a class="back-link" href="../index.html">← 返回总站</a>
+</header>
+
+<div class="wrap">
+  <section class="intro">
+    <div class="reveal" style="--d:.02s">
+      <p class="eyebrow">DJI MIC → 电脑音响 · 实时原声直通</p>
+      <h1>让声音，走<em>最短</em>的路。</h1>
+    </div>
+    <p class="lede reveal" style="--d:.08s">把大疆麦克风的声音实时送到电脑音响。关掉回声消除、降噪与自动增益，不加任何音效——电脑这一段的延迟，压到最低。</p>
+  </section>
+
+  <main class="console-grid">
+    <!-- ========== 舞台 ========== -->
+    <section class="panel stage reveal" id="stageCard" data-state="idle" style="--d:.12s" aria-label="扩音控制台">
+      <div class="stage-head">
+        <div class="status-pill" id="statusPill" data-tone="idle">
+          <i aria-hidden="true"></i><span id="statusText">待机</span>
+        </div>
+        <div class="stage-tags" aria-hidden="true">
+          <span>原声直通</span><span>无音效处理</span><span>本地运行</span>
+        </div>
+      </div>
+
+      <div class="chain">
+        <div class="node node-in">
+          <div class="node-k"><span>输入 IN</span><i aria-hidden="true"></i></div>
+          <strong id="inName">等待连接</strong>
+          <small id="inSub">大疆麦克风接收器</small>
+        </div>
+        <span class="chain-arrow" aria-hidden="true"></span>
+
+        <div class="dial">
+          <span class="ring r1" aria-hidden="true"></span>
+          <span class="ring r2" aria-hidden="true"></span>
+          <button class="hero-btn" id="heroBtn" type="button" aria-label="开始扩音">
+            <span class="hero-ico ico-start" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>
+            </span>
+            <span class="hero-ico ico-mute" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3l4.5-3.6v12.2L7 14.5H4z"/><path d="M15.5 9.5l4.5 5M20 9.5l-4.5 5"/></svg>
+            </span>
+            <span class="hero-ico ico-unmute" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3l4.5-3.6v12.2L7 14.5H4z"/><path d="M15 9a4.2 4.2 0 0 1 0 6M17.8 6.5a8 8 0 0 1 0 11"/></svg>
+            </span>
+            <span class="hero-label" id="heroLabel">开始扩音</span>
+          </button>
+        </div>
+
+        <span class="chain-arrow" aria-hidden="true"></span>
+        <div class="node node-out">
+          <div class="node-k"><span>输出 OUT</span><i aria-hidden="true"></i></div>
+          <strong id="outName">系统默认输出</strong>
+          <small id="outSub">电脑音响 · 等待开始</small>
+        </div>
+      </div>
+
+      <p class="stage-hint" id="stageHint" aria-live="polite">点击大圆钮开始 · 浏览器会请求一次麦克风权限</p>
+
+      <div class="scope" id="scope">
+        <canvas id="waveCanvas" aria-hidden="true"></canvas>
+        <span class="scope-tag" aria-hidden="true">实时波形 · REALTIME</span>
+      </div>
+
+      <div class="level-row" id="levelRow">
+        <span class="level-tag" aria-hidden="true">OUT LEVEL</span>
+        <div class="meter" id="meter" role="img" aria-label="输出电平表">
+          <div class="meter-fill"></div>
+          <div class="meter-peak"></div>
+        </div>
+        <span class="db" id="dbRead" aria-live="off">−∞ dB</span>
+      </div>
+
+      <div class="stats" aria-label="延迟与采样信息">
+        <div class="stat"><span>采样率</span><strong id="statRate">—</strong></div>
+        <div class="stat"><span>输入延迟</span><strong id="statIn">—</strong></div>
+        <div class="stat"><span>输出延迟</span><strong id="statOut">—</strong></div>
+        <div class="stat stat-total" id="statTotalBox">
+          <span>估算总延迟</span>
+          <div class="val"><strong id="statTotal">—</strong><em class="grade" id="latGrade" hidden></em></div>
+        </div>
+      </div>
+      <p class="stats-note" id="latNote">延迟由浏览器实时估算，不含大疆无线传输与系统驱动延迟</p>
+    </section>
+
+    <!-- ========== 调音台 ========== -->
+    <aside class="panel mixer reveal" style="--d:.18s" aria-label="设备与音量">
+      <div class="panel-head">
+        <h2>调音台</h2>
+        <span class="mono-tag" aria-hidden="true">MIXER</span>
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <label for="inputSel">输入设备 <em>INPUT</em></label>
+          <span class="field-tag" id="inputTag" hidden>已识别大疆</span>
+        </div>
+        <div class="select-wrap">
+          <select id="inputSel" aria-label="输入设备（麦克风）"></select>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <label for="outputSel">输出设备 <em>OUTPUT</em></label>
+        </div>
+        <div class="select-wrap">
+          <select id="outputSel" aria-label="输出设备（音响）"></select>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+      </div>
+      <p class="out-warn" id="outWarn" hidden></p>
+
+      <div class="field volume">
+        <div class="vol-head">
+          <label for="gainRange">扩音音量 <em style="font-style:normal;font-family:var(--font-num);font-size:10px;letter-spacing:.18em;color:var(--text-3);margin-left:6px">GAIN</em></label>
+          <output id="gainOut" for="gainRange">100% · +0.0 dB</output>
+        </div>
+        <input type="range" id="gainRange" min="0" max="200" step="1" value="100" aria-label="扩音音量百分比">
+        <div class="range-scale" aria-hidden="true"><span>0</span><span>100%</span><span>200%</span></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-stop" id="stopBtn" type="button" disabled><span class="stop-square" aria-hidden="true"></span>停止扩音</button>
+        <button class="btn btn-ghost" id="refreshBtn" type="button">刷新设备</button>
+      </div>
+
+      <div class="alert" id="alertBox" role="alert" hidden></div>
+
+      <p class="fineprint">开始后可切到总站伴奏页同时播放，声音由系统混合 · 空格键：静音 / 恢复 · 声音只在本机处理，不录音、不上传。</p>
+    </aside>
+  </main>
+
+  <!-- ========== 使用指南 ========== -->
+  <section class="guides reveal" style="--d:.24s" aria-label="使用指南">
+    <article class="guide">
+      <div class="guide-top"><span class="guide-no">01</span><h3>接好大疆麦克风</h3></div>
+      <p>把接收器用 USB-C 数据线接到电脑（不用蓝牙配对），发射器与接收器开机对频。点「开始扩音」后，在浏览器弹窗里点「允许」。</p>
+    </article>
+    <article class="guide">
+      <div class="guide-top"><span class="guide-no">02</span><h3>把延迟压到最低</h3></div>
+      <p>用 Chrome / Edge 打开；输出选有线音响，尽量避开蓝牙；关掉 OBS、直播伴侣、会议软件等占用麦克风的程序。</p>
+    </article>
+    <article class="guide warn">
+      <div class="guide-top"><span class="guide-no">03</span><h3>防啸叫，先小声</h3></div>
+      <p>话筒别正对音响，电脑音量先小再慢慢推大。一旦出现刺耳啸叫，立刻按空格或点大圆钮静音，再拉远距离、调低音量。</p>
+    </article>
+  </section>
+
+  <footer class="foot">
+    <span><b>高三（10）班 · 2027 元旦联欢会</b> · 现场扩音台</span>
+    <span>建议使用 Chrome / Edge · 通过 HTTPS 访问</span>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============================================================
+     配置与元素
+     ============================================================ */
+  var STORE_KEY = 'gala_dji_mic_tool_v1';
+  // 大疆麦克风在系统里常见的名字：DJI Mic 2 / DJI Mic Mini / DJI Mic 3 / Osmo / Wireless Mic ...
+  var DJI_RE = /dji|大疆|osmo|mic\s*mini|mic\s*[23]|wireless\s*mic/i;
+  // 高延迟输出：蓝牙 / 无线 / 免提通话
+  var BT_RE = /bluetooth|蓝牙|hands[- ]?free|airpods|buds|freebuds|wi-?fi|wireless/i;
+
+  function $(id) { return document.getElementById(id); }
+  var els = {
+    stage: $('stageCard'),
+    statusPill: $('statusPill'), statusText: $('statusText'),
+    inName: $('inName'), inSub: $('inSub'), outName: $('outName'), outSub: $('outSub'),
+    heroBtn: $('heroBtn'), heroLabel: $('heroLabel'), stageHint: $('stageHint'),
+    scope: $('scope'), waveCanvas: $('waveCanvas'),
+    levelRow: $('levelRow'), meter: $('meter'), dbRead: $('dbRead'),
+    statRate: $('statRate'), statIn: $('statIn'), statOut: $('statOut'),
+    statTotal: $('statTotal'), statTotalBox: $('statTotalBox'), latGrade: $('latGrade'), latNote: $('latNote'),
+    inputSel: $('inputSel'), outputSel: $('outputSel'), inputTag: $('inputTag'), outWarn: $('outWarn'),
+    gainRange: $('gainRange'), gainOut: $('gainOut'),
+    stopBtn: $('stopBtn'), refreshBtn: $('refreshBtn'),
+    alertBox: $('alertBox'), toast: $('toast')
+  };
+
+  var AudioCtor = window.AudioContext || window.webkitAudioContext || null;
+  // AudioContext.setSinkId 目前主要 Chrome / Edge 支持，用来在网页里直接选输出音响
+  var sinkSupported = !!(AudioCtor && 'setSinkId' in AudioCtor.prototype);
+
+  /* ============================================================
+     状态
+     ============================================================ */
+  var state = 'idle';            // idle | starting | running
+  var muted = false;
+  var gainPct = 100;
+  var selectedInputId = '';
+  var selectedOutputId = '';
+  var inputDevices = [];
+  var outputDevices = [];
+  var labelsKnown = false;       // 未授权前 enumerateDevices 拿不到设备名称
+  var busySwitch = false;
+
+  var ctx = null;
+  var stream = null;
+  var source = null;
+  var gainNode = null;
+  var analyser = null;
+  var waveData = null;
+  var loopId = 0;
+  var latencyTimer = 0;
+  var wakeLock = null;
+  var stoppingStreams = false;
+
+  var scopeW = 0, scopeH = 0;
+  var peakHold = 0, holdUntil = 0, clipUntil = 0;
+  var toastTimer = 0, devTimer = 0;
+  var lastFocusEl = null;
+
+  /* ============================================================
+     小工具
+     ============================================================ */
+  function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+  function isDji(d) { return !!(d && DJI_RE.test(d.label || '')); }
+  function isBt(d) { return !!(d && BT_RE.test(d.label || '')); }
+  function deviceName(d, kind, i) {
+    if (d && d.label && d.label.trim()) return d.label.trim();
+    return (kind === 'audioinput' ? '麦克风 ' : '扬声器 ') + (i + 1);
+  }
+  function deviceById(list, id) {
+    if (!id) return null;
+    for (var i = 0; i < list.length; i++) if (list[i].deviceId === id) return list[i];
+    return null;
+  }
+  function activeTrack() { return stream && stream.getAudioTracks ? (stream.getAudioTracks()[0] || null) : null; }
+  function activeSettings() {
+    var t = activeTrack();
+    try { return (t && t.getSettings && t.getSettings()) || {}; } catch (e) { return {}; }
+  }
+  function activeIdOf(s) {
+    try {
+      var t = s.getAudioTracks()[0];
+      var st = (t && t.getSettings && t.getSettings()) || {};
+      return st.deviceId || '';
+    } catch (e) { return ''; }
+  }
+  function loadSettings() {
+    try {
+      var s = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+      if (!s || typeof s !== 'object') return;
+      if (typeof s.inputId === 'string') selectedInputId = s.inputId;
+      if (typeof s.outputId === 'string') selectedOutputId = s.outputId;
+      if (typeof s.gain === 'number' && isFinite(s.gain)) gainPct = clamp(Math.round(s.gain), 0, 200);
+    } catch (e) { /* 本地设置损坏就忽略 */ }
+  }
+  function saveSettings() {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify({ inputId: selectedInputId, outputId: selectedOutputId, gain: gainPct }));
+    } catch (e) { /* 隐私模式等场景写不进去，不影响使用 */ }
+  }
+  function toast(msg) {
+    els.toast.textContent = msg;
+    els.toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { els.toast.classList.remove('show'); }, 2800);
+  }
+  function showAlert(msg) {
+    els.alertBox.textContent = msg;
+    els.alertBox.hidden = false;
+  }
+  function hideAlert() {
+    els.alertBox.hidden = true;
+    els.alertBox.textContent = '';
+  }
+  function mapError(err) {
+    var name = (err && err.name) || '';
+    var msg = (err && err.message) || '';
+    if (name === 'NotAllowedError' || name === 'PermissionDeniedError' || name === 'SecurityError') {
+      return '麦克风权限被拒绝。请点地址栏左侧的锁 / 话筒图标，把「麦克风」设为允许；仍不行就去 Windows 设置 → 隐私和安全性 → 麦克风，打开桌面应用的访问权限，然后重试。';
+    }
+    if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+      return '没有找到可用的麦克风。请检查大疆接收器的 USB-C 线是否插紧、接收器是否开机，以及电脑是否识别到了它。';
+    }
+    if (name === 'NotReadableError' || name === 'TrackStartError') {
+      return '麦克风被其他程序占用了。请先关闭 DJI MIMO、OBS、直播伴侣、会议软件等，再点「开始扩音」。';
+    }
+    if (name === 'OverconstrainedError' || name === 'ConstraintNotSatisfiedError') {
+      return '找不到所选的那只麦克风（可能刚被拔出）。请点「刷新设备」后重新选择，或直接选「系统默认输入」。';
+    }
+    if (name === 'AbortError') {
+      return '连接麦克风被中断了，请重新点击「开始扩音」。';
+    }
+    return '连接失败：' + (msg || name || '未知错误') + '。请确认使用 Chrome / Edge 打开，并检查系统麦克风权限。';
+  }
+
+  /* ============================================================
+     设备列表
+     ============================================================ */
+  function dedupe(list) {
+    var seen = {};
+    var out = [];
+    for (var i = 0; i < list.length; i++) {
+      var d = list[i];
+      if (!d || !d.deviceId) continue;
+      if (d.deviceId === 'default' || d.deviceId === 'communications') continue; // 去掉 Chrome 的别名占位
+      if (seen[d.deviceId]) continue;
+      seen[d.deviceId] = true;
+      out.push(d);
+    }
+    return out;
+  }
+
+  async function loadDevices() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
+      inputDevices = []; outputDevices = []; labelsKnown = false; return;
+    }
+    var all = [];
+    try { all = await navigator.mediaDevices.enumerateDevices(); } catch (e) { return; }
+    labelsKnown = all.some(function (d) {
+      return (d.kind === 'audioinput' || d.kind === 'audiooutput') && d.label && d.label.trim();
+    });
+    if (!labelsKnown) {
+      inputDevices = []; outputDevices = [];
+    } else {
+      inputDevices = dedupe(all.filter(function (d) { return d.kind === 'audioinput'; }));
+      outputDevices = dedupe(all.filter(function (d) { return d.kind === 'audiooutput'; }));
+      // 授权后才知道设备名，这时再校验记忆的设备是否还在
+      if (selectedInputId && !deviceById(inputDevices, selectedInputId)) selectedInputId = '';
+      if (selectedOutputId && !deviceById(outputDevices, selectedOutputId)) selectedOutputId = '';
+    }
+  }
+
+  function fillSelect(sel, devices, kind, selectedId, placeholder) {
+    var frag = document.createDocumentFragment();
+    var defOpt = document.createElement('option');
+    defOpt.value = '';
+    defOpt.textContent = devices.length ? (kind === 'audioinput' ? '系统默认输入' : '系统默认输出') : placeholder;
+    frag.appendChild(defOpt);
+    devices.forEach(function (d, i) {
+      var opt = document.createElement('option');
+      opt.value = d.deviceId;
+      opt.textContent = deviceName(d, kind, i);
+      frag.appendChild(opt);
+    });
+    sel.replaceChildren(frag);
+    sel.value = deviceById(devices, selectedId) ? selectedId : '';
+  }
+
+  function renderDeviceSelects() {
+    fillSelect(els.inputSel, inputDevices, 'audioinput', selectedInputId,
+      labelsKnown ? '系统默认输入' : '默认输入 · 授权后识别大疆');
+    fillSelect(els.outputSel, outputDevices, 'audiooutput', selectedOutputId,
+      labelsKnown ? '系统默认输出' : '默认输出 · 授权后显示音响');
+    els.outputSel.disabled = state === 'starting' || busySwitch || !sinkSupported;
+  }
+
+  async function refreshDevices(opts) {
+    await loadDevices();
+    // 空闲时如果还没选过输入设备，优先选 djI 设备，这样页面一打开名字就对上
+    if (opts && opts.autoPick && state === 'idle' && !selectedInputId) {
+      var dji = null;
+      for (var i = 0; i < inputDevices.length; i++) { if (isDji(inputDevices[i])) { dji = inputDevices[i]; break; } }
+      if (dji) { selectedInputId = dji.deviceId; saveSettings(); }
+    }
+    renderDeviceSelects();
+    render();
+  }
+
+  /* ============================================================
+     打开麦克风（尽量关掉所有会加延迟 / 改音色的处理）
+     ============================================================ */
+  function openStream(deviceId) {
+    var audio = {
+      echoCancellation: false,   // 不要回声消除，否则对着音响唱会被系统当成回声压掉
+      noiseSuppression: false,   // 不要降噪：保原声，也避开处理延迟
+      autoGainControl: false,    // 不要自动增益：音量由我们自己的滑块控制
+      voiceIsolation: false,     // Chrome 新的“人声隔离”，同样关掉
+      latency: { ideal: 0.01 }
+    };
+    if (deviceId) audio.deviceId = { exact: deviceId };
+    return navigator.mediaDevices.getUserMedia({ audio: audio, video: false });
+  }
+
+  function stopStream(s) {
+    if (!s) return;
+    stoppingStreams = true;
+    try { s.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+    stoppingStreams = false;
+  }
+
+  function attachTrackEvents(s) {
+    var t = s && s.getAudioTracks ? s.getAudioTracks()[0] : null;
+    if (!t) return;
+    t.addEventListener('ended', function () {
+      if (stoppingStreams || stream !== s || state !== 'running') return;
+      cleanupAudio();
+      state = 'idle';
+      renderDeviceSelects();
+      render();
+      showAlert('麦克风连接断开了（大疆接收器可能被拔出、没电或进入了休眠）。重新接好后点「开始扩音」即可恢复。');
+    });
+  }
+
+  /* ============================================================
+     音频图
+     ============================================================ */
+  function cleanupAudio() {
+    clearInterval(latencyTimer); latencyTimer = 0;
+    if (loopId) { cancelAnimationFrame(loopId); loopId = 0; }
+    releaseWakeLock();
+
+    try { if (source) source.disconnect(); } catch (e) {}
+    try { if (gainNode) gainNode.disconnect(); } catch (e) {}
+    try { if (analyser) analyser.disconnect(); } catch (e) {}
+
+    var oldStream = stream;
+    stream = null;
+    stopStream(oldStream);
+
+    var c = ctx;
+    ctx = null; source = null; gainNode = null; analyser = null; waveData = null;
+    if (c) {
+      try { var p = c.close(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+    }
+
+    muted = false;
+    peakHold = 0; holdUntil = 0; clipUntil = 0;
+    els.meter.style.setProperty('--lvl', '0');
+    els.meter.style.setProperty('--peak', '0');
+    els.levelRow.classList.remove('clip');
+    els.dbRead.textContent = '−∞ dB';
+    els.stage.style.setProperty('--energy', '0');
+    resetStats();
+    drawIdleScope();
+  }
+
+  function applyGain(rampSec) {
+    if (!gainNode || !ctx) return;
+    var target = muted ? 0 : gainPct / 100;
+    var t = ctx.currentTime;
+    var tau = Math.max(0.0015, (rampSec || 0.02) / 3);
+    try {
+      gainNode.gain.cancelScheduledValues(t);
+      gainNode.gain.setTargetAtTime(target, t, tau);
+    } catch (e) {
+      try { gainNode.gain.value = target; } catch (e2) {}
+    }
+  }
+
+  function gainDbText() {
+    if (gainPct <= 0) return '−∞ dB';
+    var db = 20 * Math.log10(gainPct / 100);
+    return (db >= 0 ? '+' : '−') + Math.abs(db).toFixed(1) + ' dB';
+  }
+  function gainText() { return gainPct + '% · ' + gainDbText(); }
+
+  /* ============================================================
+     启动 / 停止 / 静音
+     ============================================================ */
+  async function start() {
+    if (state !== 'idle') return;
+    hideAlert();
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !AudioCtor) {
+      showAlert('当前页面无法使用麦克风。请用 Chrome 或 Edge 打开本页面；微信内置浏览器不支持。');
+      return;
+    }
+    state = 'starting';
+    render();
+
+    var s = null;
+    try {
+      // ① 如果已经有带名字的设备列表，先用记住的输入；否则先用系统默认把权限拿到手
+      var preferred = deviceById(inputDevices, selectedInputId);
+      var firstId = preferred ? preferred.deviceId : '';
+      s = await openStream(firstId);
+
+      // ② 授权后再枚举一次，这时才能看到 “DJI Mic 2” 这样的名字
+      await loadDevices();
+      var usedId = activeIdOf(s);
+      var saved = deviceById(inputDevices, selectedInputId);
+      var target = null;
+      if (!firstId) {
+        if (saved && saved.deviceId !== usedId) {
+          target = saved;                       // 首次授权：套用上次记住的麦克风
+        } else if (!selectedInputId) {
+          var dji = null;
+          for (var i = 0; i < inputDevices.length; i++) { if (isDji(inputDevices[i])) { dji = inputDevices[i]; break; } }
+          if (dji && dji.deviceId !== usedId) target = dji; // 没记住过：优先挑大疆
+        }
+      }
+      if (target) {
+        var s2 = await openStream(target.deviceId);
+        stopStream(s);
+        s = s2;
+        toast((isDji(target) ? '已自动识别大疆麦克风：' : '已切换到：') + deviceName(target, 'audioinput', 0));
+      }
+
+      stream = s;
+      attachTrackEvents(s);
+      var actualId = activeIdOf(s);
+      selectedInputId = deviceById(inputDevices, actualId) ? actualId : '';
+
+      // ③ 建音频图：只保留 输入 → 增益 → 电平表 → 输出，链路越短越好
+      ctx = new AudioCtor({ latencyHint: 'interactive' });
+      if (sinkSupported && selectedOutputId && deviceById(outputDevices, selectedOutputId)) {
+        var r = await setSinkSafe(selectedOutputId);
+        if (!r.ok) {
+          if (r.unsupported) sinkSupported = false;
+          selectedOutputId = '';
+          toast('所选音响不可用，已改用系统默认输出');
+        }
+      } else if (selectedOutputId && !deviceById(outputDevices, selectedOutputId)) {
+        selectedOutputId = '';
+      }
+      if (ctx.state === 'suspended') { try { await ctx.resume(); } catch (e) {} }
+
+      source = ctx.createMediaStreamSource(s);
+      gainNode = ctx.createGain();
+      gainNode.gain.value = 0;                 // 从 0 淡入，避免爆音
+      analyser = ctx.createAnalyser();
+      analyser.fftSize = 2048;
+      analyser.smoothingTimeConstant = 0;
+      source.connect(gainNode);
+      gainNode.connect(analyser);
+      analyser.connect(ctx.destination);
+
+      muted = false;
+      peakHold = 0; holdUntil = 0; clipUntil = 0;
+      state = 'running';
+      applyGain(0.03);
+      renderDeviceSelects();
+      render();
+      startLoop();
+      measureLatency();
+      clearInterval(latencyTimer);
+      latencyTimer = setInterval(measureLatency, 1000);
+      requestWakeLock();
+      saveSettings();
+    } catch (err) {
+      // 如果 stream 还没挂到全局（例如切换大疆设备那一步失败），把手里这条流也关掉，别让麦克风指示灯一直亮着
+      if (s && s !== stream) stopStream(s);
+      cleanupAudio();
+      state = 'idle';
+      await loadDevices().catch(function () {});
+      renderDeviceSelects();
+      render();
+      showAlert(mapError(err));
+    }
+  }
+
+  function stop() {
+    if (state !== 'running' && state !== 'starting') return;
+    cleanupAudio();
+    state = 'idle';
+    hideAlert();
+    renderDeviceSelects();
+    render();
+  }
+
+  function toggleMute() {
+    if (state !== 'running') return;
+    muted = !muted;
+    if (muted) {
+      // 静音后立刻把电平表归零，清掉可能残留的 CLIP 提示
+      peakHold = 0; holdUntil = 0; clipUntil = 0;
+      els.levelRow.classList.remove('clip');
+      els.dbRead.textContent = '−∞ dB';
+      els.meter.style.setProperty('--peak', '0');
+    } else {
+      clipUntil = 0;
+    }
+    applyGain(muted ? 0.004 : 0.02);
+    render();
+  }
+
+  async function setSinkSafe(id) {
+    if (!ctx || typeof ctx.setSinkId !== 'function') return { ok: false, unsupported: true };
+    try {
+      await ctx.setSinkId(id || '');
+      return { ok: true };
+    } catch (err) {
+      var name = err && err.name;
+      return { ok: false, unsupported: name === 'NotSupportedError' || name === 'TypeError', error: err };
+    }
+  }
+
+  /* ============================================================
+     运行时切换设备（不打断扩音）
+     ============================================================ */
+  async function changeInput(id) {
+    if (state !== 'running') {
+      selectedInputId = deviceById(inputDevices, id) ? id : '';
+      saveSettings();
+      render();
+      return;
+    }
+    if (busySwitch) { renderDeviceSelects(); render(); return; }
+    var prev = selectedInputId;
+    busySwitch = true;
+    selectedInputId = deviceById(inputDevices, id) ? id : '';
+    hideAlert();
+    render();
+
+    var next = null;
+    try {
+      if (!ctx) throw new Error('音频未启动');
+      next = await openStream(id);
+      var newSource = ctx.createMediaStreamSource(next);
+      newSource.connect(gainNode);              // 先接上新的，再拔掉旧的，避免断音
+      var oldSource = source, oldStream = stream;
+      source = newSource;
+      stream = next;
+      attachTrackEvents(next);
+      try { oldSource.disconnect(); } catch (e) {}
+      stopStream(oldStream);
+
+      var actualId = activeIdOf(next);
+      selectedInputId = deviceById(inputDevices, actualId) ? actualId : (deviceById(inputDevices, id) ? id : '');
+      if (ctx.state === 'suspended') { try { await ctx.resume(); } catch (e) {} }
+      applyGain(0.02);
+      saveSettings();
+      var nm = deviceById(inputDevices, actualId) || deviceById(inputDevices, id);
+      toast((nm && isDji(nm) ? '大疆麦克风已接入：' : '输入已切换：') + (nm ? deviceName(nm, 'audioinput', 0) : '系统默认输入'));
+    } catch (err) {
+      if (next) stopStream(next);
+      selectedInputId = prev;
+      showAlert('切换输入设备失败：' + mapError(err));
+    }
+    busySwitch = false;
+    renderDeviceSelects();
+    render();
+    measureLatency();
+  }
+
+  async function changeOutput(id) {
+    if (state !== 'running') {
+      selectedOutputId = deviceById(outputDevices, id) ? id : '';
+      saveSettings();
+      render();
+      return;
+    }
+    if (busySwitch || !sinkSupported) { renderDeviceSelects(); render(); return; }
+    var prev = selectedOutputId;
+    busySwitch = true;
+    selectedOutputId = deviceById(outputDevices, id) ? id : '';
+    hideAlert();
+    render();
+
+    var r = await setSinkSafe(selectedOutputId);
+    if (r.ok) {
+      saveSettings();
+      var d = deviceById(outputDevices, selectedOutputId);
+      toast('输出已切换：' + (d ? deviceName(d, 'audiooutput', 0) : '系统默认输出'));
+      if (ctx && ctx.state === 'suspended') { try { await ctx.resume(); } catch (e) {} }
+    } else {
+      selectedOutputId = prev;
+      if (r.unsupported) sinkSupported = false;
+      showAlert('切换输出失败' + (r.error && r.error.message ? '：' + r.error.message : '') + '。已保持原来的输出设备。');
+    }
+    busySwitch = false;
+    renderDeviceSelects();
+    render();
+    measureLatency();
+  }
+
+  /* ============================================================
+     延迟估算
+     ============================================================ */
+  function resetStats() {
+    els.statRate.textContent = '—';
+    els.statIn.textContent = '—';
+    els.statOut.textContent = '—';
+    els.statTotal.textContent = '—';
+    els.latGrade.hidden = true;
+    els.statTotalBox.removeAttribute('data-tone');
+    els.latNote.textContent = '延迟由浏览器实时估算，不含大疆无线传输与系统驱动延迟';
+    els.latNote.classList.remove('warn');
+  }
+
+  function applyGrade(total, btOut) {
+    var tone, label;
+    if (btOut) { tone = 'warn'; label = '蓝牙偏高'; }
+    else if (total > 90) { tone = 'warn'; label = '偏高'; }
+    else if (total > 50) { tone = 'mid'; label = '可用'; }
+    else if (total > 25) { tone = 'good'; label = '很低'; }
+    else { tone = 'good'; label = '极低'; }
+    els.latGrade.hidden = false;
+    els.latGrade.textContent = label;
+    els.statTotalBox.dataset.tone = tone;
+  }
+
+  function measureLatency() {
+    if (state !== 'running' || !ctx) return;
+    var sr = ctx.sampleRate || 0;
+    els.statRate.textContent = sr ? (sr / 1000).toFixed(sr % 1000 === 0 ? 0 : 1) + ' kHz' : '—';
+
+    var st = activeSettings();
+    var inLat = (typeof st.latency === 'number' && isFinite(st.latency) && st.latency > 0) ? st.latency : null;
+    var base = (typeof ctx.baseLatency === 'number' && isFinite(ctx.baseLatency)) ? ctx.baseLatency : 0;
+    var out = (typeof ctx.outputLatency === 'number' && isFinite(ctx.outputLatency)) ? ctx.outputLatency : 0;
+    var outMs = (base + out) * 1000;
+    var inMs = inLat != null ? inLat * 1000 : 0;
+
+    els.statIn.textContent = inLat != null ? Math.round(inMs) + ' ms' : '—';
+    els.statOut.textContent = outMs > 0 ? Math.round(outMs) + ' ms' : '—';
+
+    if (outMs <= 0 && inLat == null) {
+      els.statTotal.textContent = '未报告';
+      els.latGrade.hidden = true;
+      els.statTotalBox.removeAttribute('data-tone');
+      return;
+    }
+    var total = outMs + inMs;
+    els.statTotal.textContent = '≈ ' + Math.round(total) + ' ms';
+
+    var outDev = deviceById(outputDevices, selectedOutputId);
+    var btOut = isBt(outDev);
+    applyGrade(total, btOut);
+    if (btOut) {
+      els.latNote.textContent = '当前为蓝牙 / 无线输出，实际延迟通常会高出很多';
+      els.latNote.classList.add('warn');
+    } else {
+      els.latNote.textContent = '延迟由浏览器实时估算，不含大疆无线传输与系统驱动延迟';
+      els.latNote.classList.remove('warn');
+    }
+  }
+
+  /* ============================================================
+     屏幕常亮
+     ============================================================ */
+  async function requestWakeLock() {
+    if (!('wakeLock' in navigator) || !navigator.wakeLock || wakeLock) return;
+    try {
+      wakeLock = await navigator.wakeLock.request('screen');
+      if (wakeLock) {
+        wakeLock.addEventListener('release', function () { wakeLock = null; });
+      }
+    } catch (e) { wakeLock = null; }
+  }
+  function releaseWakeLock() {
+    var w = wakeLock;
+    wakeLock = null;
+    if (w) { try { var p = w.release(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+  }
+
+  /* ============================================================
+     波形与电平表
+     ============================================================ */
+  function resizeScope() {
+    var cvs = els.waveCanvas;
+    var rect = cvs.getBoundingClientRect();
+    var w = Math.max(1, Math.floor(rect.width));
+    var h = Math.max(1, Math.floor(rect.height));
+    if (w === scopeW && h === scopeH && cvs.width) return;
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    scopeW = w; scopeH = h;
+    cvs.width = Math.round(w * dpr);
+    cvs.height = Math.round(h * dpr);
+    var c2d = cvs.getContext('2d');
+    c2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (state !== 'running') drawIdleScope();
+  }
+
+  function drawGrid(c2d) {
+    c2d.save();
+    c2d.strokeStyle = 'rgba(255, 232, 208, 0.055)';
+    c2d.lineWidth = 1;
+    [0.25, 0.5, 0.75].forEach(function (fx) {
+      var x = Math.round(scopeW * fx) + 0.5;
+      c2d.beginPath(); c2d.moveTo(x, 8); c2d.lineTo(x, scopeH - 8); c2d.stroke();
+    });
+    c2d.beginPath();
+    c2d.moveTo(0, Math.round(scopeH / 2) + 0.5);
+    c2d.lineTo(scopeW, Math.round(scopeH / 2) + 0.5);
+    c2d.stroke();
+    c2d.restore();
+  }
+
+  function drawIdleScope() {
+    var cvs = els.waveCanvas;
+    if (!cvs || scopeW < 2) return;
+    var c2d = cvs.getContext('2d');
+    c2d.clearRect(0, 0, scopeW, scopeH);
+    drawGrid(c2d);
+    // 待机时留一条很轻的呼吸线，表示“设备在等声音”
+    c2d.save();
+    c2d.strokeStyle = 'rgba(255, 190, 150, 0.3)';
+    c2d.lineWidth = 1.4;
+    c2d.beginPath();
+    var mid = scopeH / 2, N = 60;
+    for (var i = 0; i <= N; i++) {
+      var x = (i / N) * scopeW;
+      var env = Math.sin((i / N) * Math.PI);
+      var y = mid + Math.sin((i / N) * Math.PI * 7) * 1.6 * env;
+      if (i === 0) c2d.moveTo(x, y); else c2d.lineTo(x, y);
+    }
+    c2d.stroke();
+    c2d.restore();
+  }
+
+  function drawScope(data) {
+    var cvs = els.waveCanvas;
+    if (!cvs || scopeW < 2) return;
+    var c2d = cvs.getContext('2d');
+    c2d.clearRect(0, 0, scopeW, scopeH);
+    drawGrid(c2d);
+
+    var cols = Math.min(300, Math.max(60, Math.floor(scopeW / 2)));
+    var n = data.length;
+    var step = n / cols;
+    var mid = scopeH / 2;
+    var amp = scopeH * 0.38;
+    var bw = scopeW / cols;
+    var tops = new Float32Array(cols), bots = new Float32Array(cols);
+    for (var c = 0; c < cols; c++) {
+      var start = Math.floor(c * step);
+      var end = Math.min(n, Math.floor((c + 1) * step));
+      var mn = 0, mx = 0;
+      for (var i = start; i < end; i++) {
+        var v = data[i];
+        if (v < mn) mn = v;
+        if (v > mx) mx = v;
+      }
+      tops[c] = mid - clamp(mx, -1, 1) * amp;
+      bots[c] = mid - clamp(mn, -1, 1) * amp;
+    }
+
+    var grad = c2d.createLinearGradient(0, 0, scopeW, 0);
+    grad.addColorStop(0, 'rgba(255, 206, 138, 0.86)');
+    grad.addColorStop(0.5, 'rgba(255, 126, 86, 0.95)');
+    grad.addColorStop(1, 'rgba(255, 86, 66, 0.95)');
+
+    c2d.save();
+    c2d.fillStyle = grad;
+    c2d.shadowColor = 'rgba(255, 86, 60, 0.45)';
+    c2d.shadowBlur = 9;
+    c2d.beginPath();
+    c2d.moveTo(0, tops[0]);
+    for (c = 1; c < cols; c++) c2d.lineTo((c + 0.5) * bw, tops[c]);
+    c2d.lineTo(scopeW, tops[cols - 1]);
+    c2d.lineTo(scopeW, bots[cols - 1]);
+    for (c = cols - 1; c >= 0; c--) c2d.lineTo((c + 0.5) * bw, bots[c]);
+    c2d.lineTo(0, bots[0]);
+    c2d.closePath();
+    c2d.fill();
+    c2d.restore();
+
+    c2d.save();
+    c2d.strokeStyle = 'rgba(255, 236, 214, 0.16)';
+    c2d.lineWidth = 1;
+    c2d.beginPath();
+    c2d.moveTo(0, mid + 0.5);
+    c2d.lineTo(scopeW, mid + 0.5);
+    c2d.stroke();
+    c2d.restore();
+  }
+
+  function startLoop() {
+    if (!analyser) return;
+    waveData = new Float32Array(analyser.fftSize);
+    if (loopId) cancelAnimationFrame(loopId);
+    var lastMeter = 0;
+    function frame(ts) {
+      if (state !== 'running' || !analyser) { loopId = 0; return; }
+      loopId = requestAnimationFrame(frame);
+      analyser.getFloatTimeDomainData(waveData);
+      drawScope(waveData);
+      if (ts - lastMeter >= 33) { lastMeter = ts; updateMeter(waveData, ts); }
+    }
+    loopId = requestAnimationFrame(frame);
+  }
+
+  function updateMeter(data, ts) {
+    var peak = 0;
+    for (var i = 0; i < data.length; i++) {
+      var a = data[i] < 0 ? -data[i] : data[i];
+      if (a > peak) peak = a;
+    }
+    if (peak > peakHold) { peakHold = peak; holdUntil = ts + 900; }
+    else if (ts > holdUntil) { peakHold = Math.max(peak, peakHold * 0.93 - 0.0004); }
+    if (peak >= 0.985) clipUntil = ts + 1100;
+    var clipped = ts < clipUntil;
+
+    var dbPeak = peak > 1e-6 ? 20 * Math.log10(peak) : -Infinity;
+    var dbHold = peakHold > 1e-6 ? 20 * Math.log10(peakHold) : -Infinity;
+    var lvl = clamp((dbPeak + 60) / 60, 0, 1);
+    var holdPos = clamp((dbHold + 60) / 60, 0, 1);
+
+    els.meter.style.setProperty('--lvl', lvl.toFixed(3));
+    els.meter.style.setProperty('--peak', holdPos.toFixed(3));
+    els.levelRow.classList.toggle('clip', clipped);
+    if (clipped) els.dbRead.textContent = 'CLIP';
+    else if (peak < 1e-4) els.dbRead.textContent = '−∞ dB';
+    else els.dbRead.textContent = (dbPeak >= 0 ? '+' : '−') + Math.abs(dbPeak).toFixed(1) + ' dB';
+
+    if (state === 'running') {
+      var energy = muted ? 0 : (0.16 + lvl * 0.84);
+      els.stage.style.setProperty('--energy', energy.toFixed(2));
+    }
+  }
+
+  /* ============================================================
+     界面渲染
+     ============================================================ */
+  function currentInputInfo() {
+    if (state === 'running' && stream) {
+      var id = activeIdOf(stream);
+      var d = deviceById(inputDevices, id);
+      var tr = activeTrack();
+      var nm = d ? deviceName(d, 'audioinput', 0) : ((tr && tr.label) || '麦克风');
+      var sub = '实时输入中';
+      if (d && isDji(d)) sub = '已识别大疆麦克风';
+      else if (d) sub = '其他输入设备 · 可手动切换';
+      return { name: nm, sub: sub, dji: !!(d && isDji(d)) };
+    }
+    var saved = deviceById(inputDevices, selectedInputId);
+    if (saved) {
+      return {
+        name: deviceName(saved, 'audioinput', 0),
+        sub: isDji(saved) ? '大疆麦克风 · 等待开始' : '等待开始',
+        dji: isDji(saved)
+      };
+    }
+    if (state === 'starting') return { name: '正在连接…', sub: '请在弹窗中允许使用麦克风', dji: false };
+    return { name: '等待连接', sub: '大疆麦克风接收器', dji: false };
+  }
+
+  function currentOutputInfo() {
+    var d = deviceById(outputDevices, selectedOutputId);
+    if (d) {
+      var bt = isBt(d);
+      return {
+        name: deviceName(d, 'audiooutput', 0),
+        sub: bt ? '蓝牙 / 无线输出 · 延迟偏高' : '电脑音响 · 有线输出',
+        bt: bt
+      };
+    }
+    return {
+      name: '系统默认输出',
+      sub: state === 'running' ? '电脑音响 · 正在出声' : '电脑音响 · 等待开始',
+      bt: false
+    };
+  }
+
+  function syncSelects() {
+    var inVal = deviceById(inputDevices, selectedInputId) ? selectedInputId : '';
+    if (els.inputSel.value !== inVal) els.inputSel.value = inVal;
+    var outVal = deviceById(outputDevices, selectedOutputId) ? selectedOutputId : '';
+    if (els.outputSel.value !== outVal) els.outputSel.value = outVal;
+  }
+
+  function renderNotices() {
+    // 输入设备是否认出大疆
+    if (state === 'running') {
+      var id = activeIdOf(stream);
+      var d = deviceById(inputDevices, id);
+      if (d && isDji(d)) {
+        els.inputTag.hidden = false;
+        els.inputTag.textContent = '已识别大疆';
+        els.inputTag.dataset.tone = 'good';
+      } else {
+        els.inputTag.hidden = false;
+        els.inputTag.textContent = d ? '其他麦克风 · 可手动切换' : '系统默认输入';
+        els.inputTag.dataset.tone = 'plain';
+      }
+    } else if (state === 'idle') {
+      var saved = deviceById(inputDevices, selectedInputId);
+      if (saved && isDji(saved)) {
+        els.inputTag.hidden = false;
+        els.inputTag.textContent = '已识别大疆';
+        els.inputTag.dataset.tone = 'good';
+      } else {
+        els.inputTag.hidden = true;
+      }
+    } else {
+      els.inputTag.hidden = true;
+    }
+
+    // 输出提示：蓝牙高延迟 / 浏览器不支持切换输出
+    var msg = '', tone = 'warn';
+    var outDev = deviceById(outputDevices, selectedOutputId);
+    if (!sinkSupported) {
+      tone = 'info';
+      msg = '当前浏览器不支持在网页里切换输出设备，请把系统默认播放设备设为音响（推荐用 Chrome / Edge）。';
+    } else if (outDev && isBt(outDev)) {
+      msg = '检测到蓝牙 / 无线输出：延迟会明显变高，唱歌时建议换有线音响。';
+    } else if (labelsKnown && !outputDevices.length) {
+      msg = '';
+    }
+    els.outWarn.hidden = !msg;
+    els.outWarn.textContent = msg;
+    els.outWarn.dataset.tone = tone;
+  }
+
+  function render() {
+    var running = state === 'running';
+    var startingNow = state === 'starting';
+    var mutedNow = running && muted;
+
+    els.stage.dataset.state = state;
+    els.stage.classList.toggle('is-muted', mutedNow);
+    if (!running) els.stage.style.setProperty('--energy', '0');
+
+    // 状态胶囊
+    els.statusPill.dataset.tone = startingNow ? 'starting' : running ? (mutedNow ? 'muted' : 'live') : 'idle';
+    els.statusText.textContent = startingNow ? '正在连接' : running ? (mutedNow ? '已静音 · 连接保持' : 'LIVE · 扩音中') : '待机';
+
+    // 大圆钮
+    els.heroBtn.disabled = startingNow;
+    els.heroLabel.textContent = startingNow ? '连接中' : running ? (mutedNow ? '恢复声音' : '一键静音') : '开始扩音';
+    els.heroBtn.setAttribute('aria-label', startingNow ? '正在连接麦克风' : running ? (mutedNow ? '恢复声音' : '一键静音') : '开始扩音');
+    if (running) els.heroBtn.setAttribute('aria-pressed', mutedNow ? 'true' : 'false');
+    else els.heroBtn.removeAttribute('aria-pressed');
+
+    // 提示语
+    els.stageHint.textContent = startingNow
+      ? '正在请求麦克风权限并连接设备…'
+      : running
+        ? (mutedNow ? '已静音 · 再点大圆钮或按空格恢复，连接不会断开' : '正在扩音 · 点大圆钮或按空格可一键静音')
+        : '点击大圆钮开始 · 浏览器会请求一次麦克风权限';
+
+    // 链路上的设备名
+    var inInfo = currentInputInfo();
+    els.inName.textContent = inInfo.name;
+    els.inName.title = inInfo.name;
+    els.inSub.textContent = inInfo.sub;
+    var outInfo = currentOutputInfo();
+    els.outName.textContent = outInfo.name;
+    els.outName.title = outInfo.name;
+    els.outSub.textContent = outInfo.sub;
+
+    // 控件
+    els.inputSel.disabled = startingNow || busySwitch;
+    els.outputSel.disabled = startingNow || busySwitch || !sinkSupported;
+    els.stopBtn.disabled = !running;
+    els.refreshBtn.disabled = startingNow || busySwitch;
+    els.scope.classList.toggle('is-live', running && !mutedNow);
+
+    // 音量
+    if (document.activeElement !== els.gainRange) els.gainRange.value = String(gainPct);
+    els.gainOut.textContent = gainText();
+    els.gainRange.style.setProperty('--fill', (gainPct / 200 * 100).toFixed(1) + '%');
+    els.gainRange.setAttribute('aria-valuetext', gainPct + '%，' + gainDbText());
+
+    syncSelects();
+    renderNotices();
+
+    document.title = running
+      ? (mutedNow ? '已静音 · 话筒扩音台' : '● 扩音中 · 话筒扩音台')
+      : startingNow ? '连接中… · 话筒扩音台' : '话筒扩音台 · 大疆麦克风 → 电脑音响';
+  }
+
+  /* ============================================================
+     事件绑定
+     ============================================================ */
+  function bindUI() {
+    els.heroBtn.addEventListener('click', function () {
+      if (state === 'idle') start();
+      else if (state === 'running') toggleMute();
+    });
+    els.stopBtn.addEventListener('click', stop);
+
+    els.gainRange.addEventListener('input', function () {
+      gainPct = clamp(parseInt(els.gainRange.value, 10) || 0, 0, 200);
+      applyGain(0.015);
+      els.gainOut.textContent = gainText();
+      els.gainRange.style.setProperty('--fill', (gainPct / 200 * 100).toFixed(1) + '%');
+      els.gainRange.setAttribute('aria-valuetext', gainPct + '%，' + gainDbText());
+      saveSettings();
+    });
+
+    els.inputSel.addEventListener('change', function () { changeInput(els.inputSel.value); });
+    els.outputSel.addEventListener('change', function () { changeOutput(els.outputSel.value); });
+
+    els.refreshBtn.addEventListener('click', async function () {
+      els.refreshBtn.disabled = true;
+      await refreshDevices({ autoPick: state === 'idle' });
+      els.refreshBtn.disabled = state === 'starting';
+      if (!labelsKnown) toast('点一次「开始扩音」并允许麦克风权限后，才会显示设备名称');
+      else toast((inputDevices.length || outputDevices.length) ? '设备列表已刷新' : '没有发现可用的音频设备');
+    });
+
+    // 空格：扩音中一键静音（在输入框、下拉框、按钮聚焦时不抢按键）
+    document.addEventListener('keydown', function (e) {
+      if (e.code !== 'Space' && e.key !== ' ') return;
+      if (e.repeat) return;
+      var t = e.target;
+      var tag = ((t && t.tagName) || '').toLowerCase();
+      if (tag === 'input' || tag === 'select' || tag === 'textarea' || tag === 'button' || tag === 'a' || (t && t.isContentEditable)) return;
+      if (state !== 'running') return;
+      e.preventDefault();
+      toggleMute();
+    });
+
+    // 切走标签页再回来时，确保音频上下文和屏幕常亮还活着
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState !== 'visible' || state !== 'running') return;
+      if (ctx && ctx.state === 'suspended') { try { ctx.resume(); } catch (e) {} }
+      requestWakeLock();
+    });
+
+    // 关闭页面时释放麦克风与声卡
+    window.addEventListener('pagehide', function () {
+      try { if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+      try { if (ctx && ctx.state !== 'closed') ctx.close(); } catch (e) {}
+    });
+    // 从浏览器往返缓存恢复时，音频早已被 pagehide 停掉，回到干净的待机状态
+    window.addEventListener('pageshow', function (e) {
+      if (e.persisted && state === 'running') {
+        cleanupAudio();
+        state = 'idle';
+        renderDeviceSelects();
+        render();
+      }
+    });
+
+    window.addEventListener('resize', resizeScope);
+    if (window.ResizeObserver) {
+      try { new ResizeObserver(function () { resizeScope(); }).observe(els.waveCanvas); } catch (e) {}
+    }
+
+    if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
+      navigator.mediaDevices.addEventListener('devicechange', function () {
+        clearTimeout(devTimer);
+        devTimer = setTimeout(async function () {
+          var beforeOut = selectedOutputId;
+          await refreshDevices({ autoPick: state === 'idle' });
+          if (state === 'running' && beforeOut && !deviceById(outputDevices, beforeOut)) {
+            // 正在用的输出音响被拔掉了：退回系统默认输出
+            var r = await setSinkSafe('');
+            if (r.ok) {
+              selectedOutputId = '';
+              saveSettings();
+              toast('原输出设备已断开，已切回系统默认输出');
+            }
+            renderDeviceSelects();
+            render();
+            measureLatency();
+          }
+        }, 280);
+      });
+    }
+  }
+
+  async function init() {
+    loadSettings();
+    els.gainRange.value = String(gainPct);
+    bindUI();
+    renderDeviceSelects();
+    render();
+    resetStats();
+    resizeScope();
+    drawIdleScope();
+    await refreshDevices({ autoPick: true });
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
