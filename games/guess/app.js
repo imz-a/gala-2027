@@ -71,6 +71,7 @@
     if (job.started || job.done || job.failed) return job;
     var i = clipQueue.indexOf(file);
     if (urgent) {
+      job.urgent = true;
       if (i !== -1) clipQueue.splice(i, 1);
       clipQueue.unshift(file);
     } else if (i === -1) {
@@ -81,12 +82,23 @@
   }
 
   function pumpClips() {
+    // 当前题正在下载时，先不让后面几题的预热抢带宽
+    var urgentBusy = false;
+    for (var k in clipJobs) {
+      if (Object.prototype.hasOwnProperty.call(clipJobs, k)) {
+        var jj = clipJobs[k];
+        if (jj && jj.urgent && jj.started && !jj.done && !jj.failed) { urgentBusy = true; break; }
+      }
+    }
     while (clipRunning < CLIP_JOBS_MAX && clipQueue.length) {
-      var file = clipQueue.shift();
+      var file = clipQueue[0];
       var job = clipJobs[file];
-      if (!job || job.started || job.done || job.failed) continue;
+      if (!job || job.started || job.done || job.failed) { clipQueue.shift(); continue; }
+      if (urgentBusy && !job.urgent) break;
+      clipQueue.shift();
       job.started = true;
       clipRunning += 1;
+      if (job.urgent) urgentBusy = true;
       startClipJob(job);
     }
   }
