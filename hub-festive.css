@@ -353,3 +353,7 @@ html.festive .lyrics::after { background: linear-gradient(rgba(255, 248, 236, 0)
 html.festive .lyr { color: #B08570; }
 html.festive .lyr.near { color: #8A4A38; opacity: .85; }
 html.festive .lyr.current { color: #B01C26; }
+
+/* ---------- 分片缓冲提示（喜庆红金） ---------- */
+html.festive .player .buf-note { color: #B01C26; }
+html.festive .player.buffering .play-btn { background: linear-gradient(180deg, #E24A3F, #B81E26); }

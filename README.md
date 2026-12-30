@@ -104,8 +104,10 @@ python -m http.server 8080 --bind 127.0.0.1
 - GitHub 仓库：<https://github.com/imz-a/gala-2027>（公开）
 - GitHub Pages：`main` 分支根目录，访问 <https://imz-a.github.io/gala-2027/>
 - 所有音频、封面、小游戏都在仓库里，全部使用相对路径，联网打开 GitHub Pages 就能用。
-- **音源自动测速**：线上（github.io）打开页面时，会先对 GitHub Pages、`gcore.jsdelivr.net`、`cdn.jsdelivr.net` 各拉 64KB 小片段测速，自动选最快的源加载伴奏；播放卡住 5–7 秒还没数据时，再按顺序换下一个源（`ghfast.top` / `gh-proxy.com` 作为备用镜像）；本地或离线时直接用本地文件，不会乱切。
-- **提前缓冲**：页面打开就预载第一首（素颜）；之后每进一页都会顺手把「下一首歌」的伴奏在后台缓冲好，轮到时基本秒开。
+- **伴奏分片并行加载（线上）**：GitHub Pages 对大文件单连接限速（每连接只有几十 KB/s），但支持 Range 分段请求。页面会把整首伴奏切成 512KB 分片、最多 6 路并发拉取（源会在 GitHub Pages / `gcore.jsdelivr.net` / `cdn.jsdelivr.net` / `gh-proxy.com` / `raw.githubusercontent.com` 中测速选最快的，某个分片失败自动换源重试），拼成完整 Blob 后播放——整首下完即秒开，拖进度、重播都不会卡。若还没下完就点了播放，按钮会转圈并显示「正在缓冲 xx%」，下完自动开始播放。
+- **后台预取全部歌曲**：页面打开后按顺序在后台预取 6 首伴奏（后台只占 2 路连接，不抢当前歌曲的 6 路带宽；当前页那首始终优先），轮到哪首基本秒开。
+- **浏览器本地缓存**：下过的伴奏会存进浏览器的 Cache Storage（缓存名 `gala-audio-v1`），同一台电脑刷新或下次打开无需重新下载。**如果替换了 `assets/audio/` 里的 mp3，记得把 `hub.js` 里的 `AUDIO_CACHE` 改成新名字（如 `gala-audio-v2`）**，否则会继续用旧缓存。
+- 离线/本地直接打开（`file://`）时不做分片，直接读本地文件；线上若分片加载失败会自动退回 `<audio>` 直连流播放。
 - 猜歌小游戏的 97 段试听音频也做了同样的源测速（`games/guess/audio-base.js`）。
 - 页面打开后会在空闲时于**后台预加载**两个嵌入的小游戏（含童年照相馆的字库与全班照片），轮到环节时点按钮即可秒进。
 - **现场强烈建议离线运行**：提前在 GitHub 仓库页点 `Code → Download ZIP` 把整包下载到教室电脑并解压，直接双击 `index.html` 用 Edge 打开（或放在 U 盘里带走），不依赖现场网速。

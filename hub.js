@@ -104,21 +104,36 @@
     return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
   }
 
-  // ---------- 音源自动测速 ----------
-  // 现场网络访问 GitHub Pages 的大文件常常很慢；页面打开时先对 64KB 小片段测速，
-  // 自动选最快的源；播放时若卡住，再按顺序逐个换下一个源（本地 / 离线时不会乱切）。
+  // ---------- 音源与分片下载 ----------
+  // GitHub Pages 对大文件单连接限速（实测每连接只有几十 KB/s），但支持 Range 分段请求。
+  // 线上（http/https）改为：把整首伴奏切成 512KB 分片、最多 6 路并发拉取，拼成 Blob 后本地播放，
+  // 整首下完即秒开、拖进度不再卡；其余歌曲在后台用 2 路连接排队预取；下过的歌存进浏览器缓存，下次直接秒开。
+  // 离线/本地直接打开（file://）不走这套，直接用本地文件；线上若分片失败会自动退回 <audio> 直连流播放。
   const SRC_ROOTS = {
     local: '',
     gcore: 'https://gcore.jsdelivr.net/gh/imz-a/gala-2027@main/',
     jsdelivr: 'https://cdn.jsdelivr.net/gh/imz-a/gala-2027@main/',
-    ghfast: 'https://ghfast.top/https://raw.githubusercontent.com/imz-a/gala-2027/main/',
-    ghproxy: 'https://gh-proxy.com/https://raw.githubusercontent.com/imz-a/gala-2027/main/'
+    ghproxy: 'https://gh-proxy.com/https://raw.githubusercontent.com/imz-a/gala-2027/main/',
+    raw: 'https://raw.githubusercontent.com/imz-a/gala-2027/main/'
   };
-  const PROBE_KEYS = ['local', 'gcore', 'jsdelivr'];  // 支持 CORS，可测速
-  const FALLBACK_KEYS = ['ghfast', 'ghproxy'];        // 不支持 CORS，只做备用
+  const CORS_KEYS = ['local', 'gcore', 'jsdelivr', 'ghproxy', 'raw'];
   const PROBE_FILE = 'assets/audio/suyan.mp3';
   const onGhPages = /(^|\.)github\.io$/.test(location.hostname);
-  let sourceOrder = ['local'].concat(PROBE_KEYS.slice(1), FALLBACK_KEYS);
+  let sourceOrder = CORS_KEYS.slice();
+
+  const CAN_CHUNK = (location.protocol === 'http:' || location.protocol === 'https:') &&
+    typeof fetch === 'function' && typeof Blob === 'function' &&
+    typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' &&
+    typeof AbortController === 'function';
+  const CHUNK = 512 * 1024;
+  const ACTIVE_CONNS = 6;      // 当前歌曲最多同时开 6 个分片请求
+  const BG_CONNS = 2;          // 后台预取最多用 2 个连接，避免抢带宽
+  const AUDIO_CACHE = 'gala-audio-v1';   // 替换 mp3 文件后把这个名字改一下（如 v2）即可刷新浏览器缓存
+  const CACHE_ENABLED = CAN_CHUNK && typeof caches !== 'undefined' && window.isSecureContext;
+  const SONG_JOBS = {};
+  let currentSongFile = null;
+  let activePlayer = null;
+  let defaultSongFile = null;
 
   function probeOne(key, timeoutMs) {
     return new Promise(function (resolve) {
@@ -133,6 +148,261 @@
         .then(function () { finish(true); })
         .catch(function () { finish(false); });
     });
+  }
+
+  function pickSource(tried) {
+    for (let i = 0; i < sourceOrder.length; i++) {
+      const k = sourceOrder[i];
+      if (SRC_ROOTS[k] !== undefined && !tried[k]) return k;
+    }
+    return null;
+  }
+
+  function removeReq(job, rec) {
+    const i = job.reqs.indexOf(rec);
+    if (i >= 0) job.reqs.splice(i, 1);
+  }
+
+  function cacheKeyOf(file) {
+    try { return new URL(file, location.href).href; } catch (e) { return null; }
+  }
+
+  function notifyProgress(job) {
+    if (!job.total) return;
+    const p = Math.min(1, job.loaded / job.total);
+    job.cbs.forEach(function (c) { if (c.progress) c.progress(p); });
+  }
+
+  function completeJobWithBlob(job, blob) {
+    if (job.done || job.failed) return;
+    try { job.objectUrl = URL.createObjectURL(blob); }
+    catch (e) { failJob(job); return; }
+    job.done = true;
+    job.chunks = null;
+    job.total = blob.size;
+    job.loaded = blob.size;
+    const cbs = job.cbs; job.cbs = [];
+    cbs.forEach(function (c) { if (c.ready) c.ready(job.objectUrl); });
+    pump();
+  }
+
+  function saveToCache(file, blob) {
+    if (!CACHE_ENABLED) return;
+    try {
+      const key = cacheKeyOf(file);
+      if (!key) return;
+      caches.open(AUDIO_CACHE).then(function (c) {
+        return c.put(key, new Response(blob, { headers: { 'Content-Type': 'audio/mpeg' } }));
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
+  function finishJob(job) {
+    if (job.done || job.failed) return;
+    let blob;
+    try { blob = new Blob(job.chunks, { type: 'audio/mpeg' }); }
+    catch (e) { failJob(job); return; }
+    completeJobWithBlob(job, blob);
+    saveToCache(job.file, blob);
+  }
+
+  function failJob(job) {
+    if (job.done || job.failed) return;
+    job.failed = true;
+    job.chunks = null;
+    (job.reqs || []).slice().forEach(function (r) { try { r.ctrl.abort(); } catch (e) {} });
+    job.reqs = [];
+    const cbs = job.cbs; job.cbs = [];
+    cbs.forEach(function (c) { if (c.fail) c.fail(); });
+    pump();
+  }
+
+  function startJob(job) {
+    if (job.started || job.done || job.failed) return;
+    job.started = true;
+    if (!CACHE_ENABLED) { tryInit(job, {}); return; }
+    let fell = false;
+    function fallback() {
+      if (fell || job.done || job.failed) return;
+      fell = true;
+      tryInit(job, {});
+    }
+    try {
+      caches.open(AUDIO_CACHE)
+        .then(function (c) { return c.match(cacheKeyOf(job.file)); })
+        .then(function (resp) {
+          if (!resp) { fallback(); return null; }
+          return resp.blob().then(function (b) {
+            if (job.done || job.failed) return;
+            completeJobWithBlob(job, b);
+          });
+        })
+        .catch(fallback);
+    } catch (e) { fallback(); }
+  }
+
+  function tryInit(job, tried) {
+    const key = pickSource(tried);
+    if (!key) { failJob(job); return; }
+    tried[key] = true;
+    const ctrl = new AbortController();
+    const rec = { idx: -1, key: key, ctrl: ctrl };
+    job.reqs.push(rec);
+    const timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 9000);
+    fetch(SRC_ROOTS[key] + job.file, { headers: { Range: 'bytes=0-1' }, signal: ctrl.signal })
+      .then(function (r) {
+        if (r.status === 206) {
+          const m = /\/(\d+)\s*$/.exec(r.headers.get('content-range') || '');
+          const total = m ? parseInt(m[1], 10) : 0;
+          return r.arrayBuffer().then(function () { return { total: total, whole: null }; });
+        }
+        if (r.status === 200) {
+          return r.arrayBuffer().then(function (buf) { return { total: buf.byteLength, whole: buf }; });
+        }
+        throw new Error('http ' + r.status);
+      })
+      .then(function (res) {
+        clearTimeout(timer);
+        removeReq(job, rec);
+        if (job.done || job.failed) return;
+        const total = res.total;
+        if (!total || !isFinite(total) || total < 1024) throw new Error('bad total');
+        if (res.whole) {
+          const blob = new Blob([res.whole], { type: 'audio/mpeg' });
+          completeJobWithBlob(job, blob);
+          saveToCache(job.file, blob);
+          return;
+        }
+        job.total = total;
+        job.chunkCount = Math.ceil(total / CHUNK);
+        job.chunks = new Array(job.chunkCount);
+        job.loaded = 0;
+        notifyProgress(job);
+        pump();
+      })
+      .catch(function () {
+        clearTimeout(timer);
+        removeReq(job, rec);
+        if (job.done || job.failed) return;
+        tryInit(job, tried);
+      });
+  }
+
+  function dispatchChunk(job, idx, tried, round) {
+    if (job.done || job.failed) return;
+    tried = tried || {};
+    round = round || 0;
+    const key = pickSource(tried);
+    if (!key) {
+      if (round < 1) {
+        setTimeout(function () { if (!job.done && !job.failed) dispatchChunk(job, idx, {}, round + 1); }, 700);
+      } else {
+        failJob(job);
+      }
+      return;
+    }
+    tried[key] = true;
+    const start = idx * CHUNK;
+    const end = Math.min(job.total - 1, start + CHUNK - 1);
+    const need = end - start + 1;
+    const ctrl = new AbortController();
+    const rec = { idx: idx, key: key, ctrl: ctrl };
+    job.inflight[idx] = true;
+    job.reqs.push(rec);
+    const timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 20000);
+    fetch(SRC_ROOTS[key] + job.file, { headers: { Range: 'bytes=' + start + '-' + end }, signal: ctrl.signal })
+      .then(function (r) {
+        if (r.status === 206 || r.status === 200) return r.arrayBuffer();
+        throw new Error('http ' + r.status);
+      })
+      .then(function (buf) {
+        clearTimeout(timer);
+        removeReq(job, rec);
+        if (job.done || job.failed) return;
+        const bytes = new Uint8Array(buf);
+        if (bytes.byteLength !== need) throw new Error('size');
+        job.inflight[idx] = false;
+        job.chunks[idx] = bytes;
+        job.loaded += need;
+        notifyProgress(job);
+        if (job.loaded >= job.total) finishJob(job);
+        else pump();
+      })
+      .catch(function () {
+        clearTimeout(timer);
+        removeReq(job, rec);
+        if (job.done || job.failed) return;
+        job.inflight[idx] = false;
+        dispatchChunk(job, idx, tried, round);
+        pump();
+      });
+  }
+
+  function pump() {
+    if (!CAN_CHUNK) return;
+    const activeKey = currentSongFile || defaultSongFile;
+    const active = activeKey && SONG_JOBS[activeKey] ? SONG_JOBS[activeKey] : null;
+    if (active && active.chunks && !active.done && !active.failed) {
+      for (let i = 0; i < active.chunkCount; i++) {
+        if (active.reqs.length >= ACTIVE_CONNS) break;
+        if (active.chunks[i] || active.inflight[i]) continue;
+        dispatchChunk(active, i);
+      }
+    }
+    let bg = 0;
+    Object.keys(SONG_JOBS).forEach(function (k) {
+      const j = SONG_JOBS[k];
+      if (j !== active) bg += j.reqs.length;
+    });
+    let budget = BG_CONNS - bg;
+    if (budget <= 0) return;
+    Object.keys(SONG_JOBS).forEach(function (k) {
+      const j = SONG_JOBS[k];
+      if (budget <= 0 || j === active || j.done || j.failed || !j.chunks) return;
+      for (let i = 0; i < j.chunkCount && budget > 0; i++) {
+        if (j.chunks[i] || j.inflight[i]) continue;
+        dispatchChunk(j, i);
+        budget -= 1;
+      }
+    });
+  }
+
+  function rebalance() {
+    const best = sourceOrder[0];
+    if (!best || best === 'local') { pump(); return; }
+    Object.keys(SONG_JOBS).forEach(function (k) {
+      const j = SONG_JOBS[k];
+      (j.reqs || []).slice().forEach(function (rec) {
+        if (rec.idx >= 0 && rec.key !== best) {
+          try { rec.ctrl.abort(); } catch (e) {}
+        }
+      });
+    });
+    pump();
+  }
+
+  function ensureSong(file, cb) {
+    if (!file) return null;
+    let job = SONG_JOBS[file];
+    if (!job) {
+      job = SONG_JOBS[file] = {
+        file: file, total: 0, chunkCount: 0, chunks: null, loaded: 0,
+        done: false, failed: false, started: false, objectUrl: '',
+        cbs: [], reqs: [], inflight: {}
+      };
+    }
+    if (job.done) {
+      if (cb && cb.ready) cb.ready(job.objectUrl);
+      return job;
+    }
+    if (job.failed) {
+      if (cb && cb.fail) cb.fail();
+      return job;
+    }
+    if (cb && job.cbs.indexOf(cb) === -1) job.cbs.push(cb);
+    if (!job.started) startJob(job);
+    if (cb && cb.progress && job.total) cb.progress(Math.min(1, job.loaded / job.total));
+    return job;
   }
 
   /* ---------------- 滚动歌词 ---------------- */
@@ -225,6 +495,15 @@
   applyLyricMode();
 
   const players = Array.from(document.querySelectorAll('.player'));
+  defaultSongFile = players.length ? players[0].querySelector('audio').getAttribute('src') : null;
+
+  function setActivePlayer(p) {
+    activePlayer = p || null;
+    currentSongFile = p && p._file ? p._file : null;
+    if (p && p._ensure) p._ensure();
+    pump();
+  }
+
   players.forEach(function (player) {
     const audio = player.querySelector('audio');
     const seek = player.querySelector('.seek');
@@ -232,14 +511,28 @@
     const durEl = player.querySelector('.t-dur');
     const playBtn = player.querySelector('.play-btn');
     const replayBtn = player.querySelector('.replay-btn');
-    const file = audio.getAttribute('src');
+    const file = audio.getAttribute('data-src') || audio.getAttribute('src');
+    player._file = file;
     const slideEl = player.closest('.slide');
     const lc = slideEl && lyricCtrls[slideEl.dataset.id] ? lyricCtrls[slideEl.dataset.id] : null;
     let seeking = false;
-    let tried = { local: true };   // HTML 初始 src 就是本地相对路径
+    let tried = { local: true };   // 直连回退模式用：HTML 初始 src 就是本地相对路径
     let currentKey = 'local';
     let watchdog = 0;
-    let wantPlay = false;          // 用户希望正在播放（换源后要续播）
+    let wantPlay = false;          // 用户希望正在播放（缓冲完成 / 换源后要续播）
+    let blobMode = CAN_CHUNK;
+    let blobReady = false;
+    let jobCb = null;
+
+    // 缓冲进度提示（显示在播放器标题行里）
+    const note = document.createElement('span');
+    note.className = 'buf-note';
+    note.hidden = true;
+    const topRow = player.querySelector('.player-top');
+    if (topRow) topRow.insertBefore(note, topRow.querySelector('.player-time'));
+
+    function showNote(text) { note.textContent = text; note.hidden = false; }
+    function hideNote() { note.hidden = true; note.textContent = ''; }
 
     function clearWatchdog() {
       if (watchdog) { clearTimeout(watchdog); watchdog = 0; }
@@ -248,15 +541,17 @@
       return sourceOrder.some(function (k) { return !tried[k]; });
     }
     function armWatchdog(ms) {
+      if (blobMode) return;
       clearWatchdog();
       watchdog = setTimeout(function () {
         watchdog = 0;
-        if (audio.readyState >= 3) return;        // 已有可播放数据
-        if (audio.currentTime > 0.05) return;     // 已经在播了
+        if (audio.readyState >= 3) return;
+        if (audio.currentTime > 0.05) return;
         nextSource();
       }, ms);
     }
     function loadKey(key, resume) {
+      if (blobMode) return;
       clearWatchdog();
       currentKey = key;
       tried[key] = true;
@@ -270,21 +565,58 @@
       armWatchdog(resume ? 7000 : 5000);
     }
     function nextSource() {
+      if (blobMode) return;
       clearWatchdog();
       for (let i = 0; i < sourceOrder.length; i++) {
         const k = sourceOrder[i];
         if (!tried[k]) { loadKey(k, wantPlay); return; }
       }
     }
-    // 测速结果出来后：如果当前还是本地源、又还没能播，立刻换到最快的那个源
-    function onOrder() {
-      if (sourceOrder[0] === 'local') return;
-      if (currentKey !== 'local') return;
-      if (audio.currentTime > 0.05 || audio.readyState >= 3) return;
-      for (let i = 0; i < sourceOrder.length; i++) {
-        const k = sourceOrder[i];
-        if (k !== 'local' && !tried[k]) { loadKey(k, wantPlay); return; }
+
+    /* ---- 分片加载回调（线上模式） ---- */
+    function onJobProgress(p) {
+      if (!blobMode || blobReady || !wantPlay) return;
+      player.classList.add('buffering');
+      showNote('正在缓冲 ' + Math.round(p * 100) + '%');
+    }
+    function onJobReady(url) {
+      if (!blobMode) return;
+      blobReady = true;
+      player.classList.remove('buffering');
+      hideNote();
+      if (audio.getAttribute('src') !== url) {
+        audio.preload = 'auto';
+        audio.src = url;
+        try { audio.load(); } catch (e) {}
       }
+      if (wantPlay) {
+        const p = audio.play();
+        if (p && p.catch) p.catch(function () { wantPlay = false; player.classList.remove('playing'); });
+      }
+    }
+    function onJobFail() {
+      if (!blobMode) return;
+      blobMode = false;
+      blobReady = false;
+      player.classList.remove('buffering');
+      hideNote();
+      tried = {};
+      loadKey('local', wantPlay);
+    }
+    function ensureLoad() {
+      if (!blobMode) return;
+      if (!jobCb) jobCb = { progress: onJobProgress, ready: onJobReady, fail: onJobFail };
+      ensureSong(file, jobCb);
+    }
+
+    if (blobMode) {
+      // 线上不让 <audio> 自己去连 GitHub Pages（单连接太慢），改为等分片下载完成后的 Blob
+      audio.preload = 'none';
+    } else {
+      // 离线/本地打开：直接用本地文件
+      audio.preload = 'auto';
+      audio.src = file;
+      try { audio.load(); } catch (e) {}
     }
 
     audio.addEventListener('canplay', clearWatchdog);
@@ -308,7 +640,8 @@
       wantPlay = false;
       audio.pause();
       try { audio.currentTime = 0; } catch (e) {}
-      player.classList.remove('playing');
+      player.classList.remove('playing', 'buffering');
+      hideNote();
       seek.value = '0';
       seek.style.setProperty('--p', '0%');
       curEl.textContent = '0:00';
@@ -347,6 +680,10 @@
     });
     audio.addEventListener('durationchange', syncDur);
     audio.addEventListener('error', function () {
+      if (blobMode) {
+        if (blobReady) onJobFail();
+        return;
+      }
       if (audio.currentTime < 0.05 && hasUntried()) {
         nextSource();
       } else if (!hasUntried()) {
@@ -355,12 +692,25 @@
     });
 
     playBtn.addEventListener('click', function () {
+      if (blobMode && !blobReady) {
+        if (wantPlay) {          // 正在等缓冲，再点一下取消
+          wantPlay = false;
+          player.classList.remove('buffering');
+          hideNote();
+        } else {
+          wantPlay = true;
+          player.classList.add('buffering');
+          showNote('正在缓冲…');
+          ensureLoad();
+        }
+        return;
+      }
       if (audio.paused) {
         wantPlay = true;
         syncDur();
         const p = audio.play();
         if (p && p.catch) p.catch(function () { wantPlay = false; player.classList.remove('playing'); });
-        if (audio.readyState < 3) armWatchdog(6000);
+        if (!blobMode && audio.readyState < 3) armWatchdog(6000);
       } else {
         wantPlay = false;
         audio.pause();
@@ -368,12 +718,18 @@
     });
     replayBtn.addEventListener('click', function () {
       wantPlay = true;
+      if (blobMode && !blobReady) {
+        player.classList.add('buffering');
+        showNote('正在缓冲…');
+        ensureLoad();
+        return;
+      }
       try { audio.currentTime = 0; } catch (e) {}
       paint();
       syncDur();
       const p = audio.play();
       if (p && p.catch) p.catch(function () { wantPlay = false; });
-      if (audio.readyState < 3) armWatchdog(6000);
+      if (!blobMode && audio.readyState < 3) armWatchdog(6000);
     });
     seek.addEventListener('pointerdown', function () { seeking = true; });
     seek.addEventListener('input', function () {
@@ -393,19 +749,18 @@
 
     player._reset = resetPlayer;
     player._arm = armWatchdog;
-    player._onOrder = onOrder;
+    player._ensure = ensureLoad;
   });
 
-  // 只在 GitHub Pages 线上访问时测速；本地/离线直接用本地文件
-  if (onGhPages) {
-    Promise.all(PROBE_KEYS.map(function (k) { return probeOne(k, 2500); })).then(function (res) {
+  // 只在 GitHub Pages 线上访问时分片与测速；本地/离线直接用本地文件
+  if (onGhPages && CAN_CHUNK) {
+    Promise.all(CORS_KEYS.map(function (k) { return probeOne(k, 4000); })).then(function (res) {
       const ok = res.filter(function (r) { return r.ok; })
         .sort(function (a, b) { return a.ms - b.ms; })
         .map(function (r) { return r.key; });
       const bad = res.filter(function (r) { return !r.ok; }).map(function (r) { return r.key; });
-      const rest = FALLBACK_KEYS.concat(bad).filter(function (k) { return ok.indexOf(k) === -1; });
-      sourceOrder = ok.concat(rest);
-      players.forEach(function (p) { if (p._onOrder) p._onOrder(); });
+      if (ok.length) sourceOrder = ok.concat(bad);
+      rebalance();
     }).catch(function () {});
   }
 
@@ -505,6 +860,7 @@
   }
 
   function preloadSlideAudio(s) {
+    if (CAN_CHUNK) return;   // 线上走分片预热（warmSongs / setActivePlayer），不再让 <audio> 直连下载
     s.querySelectorAll('audio').forEach(function (a) {
       const pl = a.closest('.player');
       if (a.preload !== 'auto') {
@@ -515,14 +871,23 @@
     });
   }
 
-  // 提前把「下一首要唱的歌」也缓冲上（例如看着素颜时，后台已经在预载成都）
+  // 离线/直连模式：提前把「下一首要唱的歌」的 <audio> 缓冲上
   function preloadUpcomingSong(fromIndex) {
+    if (CAN_CHUNK) return;
     for (let i = fromIndex + 1; i < slides.length; i++) {
       if (slides[i].querySelector('.player audio')) {
         preloadSlideAudio(slides[i]);
         return;
       }
     }
+  }
+
+  // 线上：把所有歌曲排进后台预取队列（2 路连接），当前页那首会被提到 6 路优先下载
+  function warmSongs() {
+    if (!CAN_CHUNK) return;
+    players.forEach(function (p) {
+      if (p._file) ensureSong(p._file, null);
+    });
   }
 
   function goTo(newIndex, dir) {
@@ -558,6 +923,7 @@
 
     cur = newIndex;
     updateChrome();
+    setActivePlayer(next.querySelector('.player'));
     preloadSlideAudio(next);
     preloadUpcomingSong(newIndex);
   }
@@ -718,6 +1084,8 @@
       preloadSlideAudio(slides[idx]);
     }
     updateChrome();
+    warmSongs();
+    setActivePlayer(slides[cur].querySelector('.player'));
     preloadUpcomingSong(cur);
     syncFs();
   })();
