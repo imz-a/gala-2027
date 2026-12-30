@@ -427,6 +427,7 @@
   }
 
   function photoImgHTML(record, alt) {
+    prioritizePhoto(record && record.photo);
     return `<img class="photo-img" src="${esc(photoSrc(record))}" alt="${esc(alt)}" draggable="false" decoding="async"><div class="photo-fallback" hidden aria-hidden="true">${esc(initials(record.name))}</div>`;
   }
 
@@ -1957,49 +1958,70 @@
   }
 
   /* ---------- 照片预热：后台把 30 张童年照下载成 Blob 缓存，整场活动轮到哪张都秒开 ---------- */
-  const prefetchedPhotos = new Set();
   const photoBlobUrls = new Map();
+  const photoLoading = new Set();
+  const photoQueue = [];
+  let photoActive = 0;
+
   function photoSrc(record) {
     const p = record && record.photo;
     if (!p) return '';
     return photoBlobUrls.get(p) || p;
   }
+
+  function loadPhotoBlob(src) {
+    if (photoLoading.has(src) || photoBlobUrls.has(src)) return;
+    photoLoading.add(src);
+    photoActive += 1;
+    fetch(src, { cache: 'force-cache' })
+      .then((res) => {
+        if (!res.ok) throw new Error('http ' + res.status);
+        return res.blob();
+      })
+      .then((blob) => {
+        if (blob.size < 512) throw new Error('empty');
+        const url = URL.createObjectURL(blob);
+        photoBlobUrls.set(src, url);
+        // 页面上已经渲染出来的同一张图，如果还在用网络地址，立刻换成 Blob 地址
+        document.querySelectorAll('img').forEach((img) => {
+          if (img.getAttribute('src') === src) img.src = url;
+        });
+      })
+      .catch(() => {})
+      .then(() => {
+        photoLoading.delete(src);
+        photoActive -= 1;
+        pumpPhotos();
+      });
+  }
+
+  function pumpPhotos() {
+    while (photoActive < 4 && photoQueue.length) {
+      const src = photoQueue.shift();
+      if (photoBlobUrls.has(src) || photoLoading.has(src)) continue;
+      loadPhotoBlob(src);
+    }
+  }
+
   function prefetchPhotos(list) {
-    const queue = [];
     (list || []).forEach((item) => {
       const src = item && item.photo;
       if (typeof src !== 'string' || !src) return;
       if (!/^assets\/classmates\//.test(src)) return;   // 只预热内置班级照片；本机自定义照片（dataURL）本来就在本地
-      if (prefetchedPhotos.has(src) || queue.indexOf(src) !== -1) return;
-      queue.push(src);
+      if (photoBlobUrls.has(src) || photoLoading.has(src) || photoQueue.indexOf(src) !== -1) return;
+      photoQueue.push(src);
     });
-    let active = 0;
-    function loadOne(src) {
-      return fetch(src, { cache: 'force-cache' })
-        .then((res) => {
-          if (!res.ok) throw new Error('http ' + res.status);
-          return res.blob();
-        })
-        .then((blob) => {
-          if (blob.size < 512) throw new Error('empty');
-          const url = URL.createObjectURL(blob);
-          photoBlobUrls.set(src, url);
-          // 页面上已经渲染出来的同一张图，如果还在用网络地址，立刻换成 Blob 地址
-          document.querySelectorAll('img').forEach((img) => {
-            if (img.getAttribute('src') === src) img.src = url;
-          });
-        })
-        .catch(() => {});
-    }
-    function next() {
-      while (active < 4 && queue.length) {
-        const src = queue.shift();
-        prefetchedPhotos.add(src);
-        active += 1;
-        loadOne(src).then(() => { active -= 1; next(); });
-      }
-    }
-    next();
+    pumpPhotos();
+  }
+
+  // 出题时如果这张照片还没轮到大缓存，把它插到队首优先下载
+  function prioritizePhoto(src) {
+    if (typeof src !== 'string' || !src) return;
+    if (photoBlobUrls.has(src) || photoLoading.has(src)) return;
+    const i = photoQueue.indexOf(src);
+    if (i > 0) { photoQueue.splice(i, 1); photoQueue.unshift(src); }
+    else if (i === -1) { photoQueue.unshift(src); }
+    pumpPhotos();
   }
 
   /* ========================================================================
