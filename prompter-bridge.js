@@ -419,6 +419,8 @@
   buildUI();
   startLink();
   tick(true);
+  // 页面空闲后提前把二维码库拉下来（只有 56KB），这样现场点开弹层二维码立刻出现
+  setTimeout(function () { if (!qrLoaded) ensureQr(); }, 2600);
 
   window.GalaPrompterBridge = {
     room: room,
