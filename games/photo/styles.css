@@ -1319,7 +1319,7 @@ ol {
 }
 
 .game-photo.is-developing .photo-img {
-  animation: develop 1.05s var(--ease-out) both;
+  animation: develop 0.6s var(--ease-out) both;
 }
 
 .game-photo.is-developing .photo-frame::after {
@@ -1328,7 +1328,7 @@ ol {
   inset: 0;
   z-index: 2;
   background: var(--card);
-  animation: fogAway 0.95s var(--ease-out) both;
+  animation: fogAway 0.55s var(--ease-out) both;
   pointer-events: none;
 }
 

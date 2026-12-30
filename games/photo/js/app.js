@@ -173,7 +173,7 @@
     return `<figure class="stack-card ${cls}">
       <span class="tape ${tapeCls}" aria-hidden="true"></span>
       <div class="stack-photo">${record
-        ? `<img src="${esc(record.photo)}" alt="" draggable="false" decoding="async">`
+        ? `<img src="${esc(photoSrc(record))}" alt="" draggable="false" decoding="async">`
         : '<div class="stack-photo-empty">虚位以待<br>等你来填</div>'}</div>
       <figcaption class="stack-caption"><span>${label}</span><b>???</b></figcaption>
     </figure>`;
@@ -427,7 +427,7 @@
   }
 
   function photoImgHTML(record, alt) {
-    return `<img class="photo-img" src="${esc(record.photo)}" alt="${esc(alt)}" draggable="false" decoding="async"><div class="photo-fallback" hidden aria-hidden="true">${esc(initials(record.name))}</div>`;
+    return `<img class="photo-img" src="${esc(photoSrc(record))}" alt="${esc(alt)}" draggable="false" decoding="async"><div class="photo-fallback" hidden aria-hidden="true">${esc(initials(record.name))}</div>`;
   }
 
   function renderGame() {
@@ -867,7 +867,7 @@
 
       const reviewHTML = wrong.length
         ? `<div class="review-list">${wrong.map((a) => `<div class="review-item">
-            <img src="${esc(a.record.photo)}" alt="${esc(a.record.name)}的童年照" draggable="false">
+            <img src="${esc(photoSrc(a.record))}" alt="${esc(a.record.name)}的童年照" draggable="false">
             <div class="review-info">
               <div class="review-name">${esc(a.record.name)}</div>
               <small>${a.timedOut ? '时间到，没来得及作答' : '你选了：' + esc(a.chosen || '—')}</small>
@@ -906,7 +906,7 @@
         ${g.items.map((record) => {
           const age = formatAge(record.age);
           return `<figure class="mini-card">
-            <div class="mini-photo"><img src="${esc(record.photo)}" alt="${esc(record.name)}的童年照" loading="lazy" draggable="false"></div>
+            <div class="mini-photo"><img src="${esc(photoSrc(record))}" alt="${esc(record.name)}的童年照" loading="lazy" draggable="false"></div>
             <figcaption><b>${esc(record.name)}</b><small>${age ? esc(age) : '童年照'}</small></figcaption>
           </figure>`;
         }).join('')}
@@ -1076,7 +1076,7 @@
       const active = !state.lib.isNew && record.id === state.lib.selectedId;
       const meta = [formatAge(record.age), (record.hints.filter(Boolean).length ? '线索 ' + record.hints.filter(Boolean).length + ' 条' : '暂无线索')].filter(Boolean).join(' · ');
       return `<button type="button" class="lib-item${active ? ' is-active' : ''}" data-action="lib-select" data-id="${esc(record.id)}" aria-pressed="${active}">
-        <span class="lib-item-thumb"><img src="${esc(record.photo)}" alt="" draggable="false"></span>
+        <span class="lib-item-thumb"><img src="${esc(photoSrc(record))}" alt="" draggable="false"></span>
         <span class="lib-item-text">
           <span class="lib-item-name">${esc(record.name)}${record.demo ? '<span class="demo-tag">内置</span>' : ''}</span>
           <span class="lib-item-meta">${esc(meta)}</span>
@@ -1956,6 +1956,52 @@
     }, true);
   }
 
+  /* ---------- 照片预热：后台把 30 张童年照下载成 Blob 缓存，整场活动轮到哪张都秒开 ---------- */
+  const prefetchedPhotos = new Set();
+  const photoBlobUrls = new Map();
+  function photoSrc(record) {
+    const p = record && record.photo;
+    if (!p) return '';
+    return photoBlobUrls.get(p) || p;
+  }
+  function prefetchPhotos(list) {
+    const queue = [];
+    (list || []).forEach((item) => {
+      const src = item && item.photo;
+      if (typeof src !== 'string' || !src) return;
+      if (!/^assets\/classmates\//.test(src)) return;   // 只预热内置班级照片；本机自定义照片（dataURL）本来就在本地
+      if (prefetchedPhotos.has(src) || queue.indexOf(src) !== -1) return;
+      queue.push(src);
+    });
+    let active = 0;
+    function loadOne(src) {
+      return fetch(src, { cache: 'force-cache' })
+        .then((res) => {
+          if (!res.ok) throw new Error('http ' + res.status);
+          return res.blob();
+        })
+        .then((blob) => {
+          if (blob.size < 512) throw new Error('empty');
+          const url = URL.createObjectURL(blob);
+          photoBlobUrls.set(src, url);
+          // 页面上已经渲染出来的同一张图，如果还在用网络地址，立刻换成 Blob 地址
+          document.querySelectorAll('img').forEach((img) => {
+            if (img.getAttribute('src') === src) img.src = url;
+          });
+        })
+        .catch(() => {});
+    }
+    function next() {
+      while (active < 4 && queue.length) {
+        const src = queue.shift();
+        prefetchedPhotos.add(src);
+        active += 1;
+        loadOne(src).then(() => { active -= 1; next(); });
+      }
+    }
+    next();
+  }
+
   /* ========================================================================
      启动
      ======================================================================== */
@@ -1973,7 +2019,18 @@
       state.library = Store.clone(window.DEMO_CLASSMATES);
       try { await Store.saveLibrary(state.library); } catch (err) {}
     }
+    // 兼容旧数据：浏览器里曾保存过的名单如果还指向旧 .jpg，自动改用新的 .webp
+    state.library.forEach((item) => {
+      if (item && typeof item.photo === 'string') {
+        const m = /^assets\/classmates\/(c\d+)\.jpg(?:\?.*)?$/.exec(item.photo);
+        if (m) item.photo = 'assets/classmates/' + m[1] + '.webp';
+      }
+    });
     render();
+    // 空闲时把全部童年照提前载入（总大小约 1.4MB），答题切换时不用再等网络
+    const warmPhotos = () => prefetchPhotos(state.library);
+    if (window.requestIdleCallback) window.requestIdleCallback(warmPhotos, { timeout: 1500 });
+    else window.setTimeout(warmPhotos, 300);
   }
 
   init();
