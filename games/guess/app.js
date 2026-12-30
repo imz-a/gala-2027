@@ -28,9 +28,119 @@
   var audio = new Audio();
   audio.preload = 'auto';
 
-  // 音频地址：线上由 audio-base.js 测速选出最快的源；本地为相对路径
+  // 音频地址：固定同源相对路径（见 audio-base.js）
   function audioUrl(file) {
     return (window.GUESS_AUDIO_BASE || '') + file;
+  }
+
+  /* ---------------- 试听片段分片并行加载 ----------------
+     GitHub Pages 单连接拉文件慢且容易卡住；每个片段约 375KB，拆成 4 段 100KB 并行请求，
+     拼成 Blob 后播放（同源、稳定、基本秒开）。失败或本地离线时自动退回 <audio> 直连。 */
+  var CLIP_RANGES = [[0, 99999], [100000, 199999], [200000, 299999], [300000, 399999]];
+  var CLIP_CAN = (location.protocol === 'http:' || location.protocol === 'https:') &&
+    typeof fetch === 'function' && typeof Blob === 'function' &&
+    typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function';
+  var clipJobs = {};
+  var clipQueue = [];
+  var clipRunning = 0;
+  var CLIP_JOBS_MAX = 2;   // 同时最多下 2 个片段（当前题 + 下一题）
+
+  function getClipJob(file) {
+    var j = clipJobs[file];
+    if (!j) {
+      j = clipJobs[file] = {
+        file: file, started: false, done: false, failed: false,
+        objectUrl: '', cbs: []
+      };
+    }
+    return j;
+  }
+
+  function clipReadyUrl(file) {
+    var j = clipJobs[file];
+    return j && j.done ? j.objectUrl : '';
+  }
+
+  function prepareClip(file, urgent, cb) {
+    var job = getClipJob(file);
+    if (cb) {
+      if (job.done) { try { cb(job.objectUrl); } catch (e) {} return job; }
+      if (job.failed) { try { cb(null); } catch (e) {} return job; }
+      if (job.cbs.indexOf(cb) === -1) job.cbs.push(cb);
+    }
+    if (job.started || job.done || job.failed) return job;
+    var i = clipQueue.indexOf(file);
+    if (urgent) {
+      if (i !== -1) clipQueue.splice(i, 1);
+      clipQueue.unshift(file);
+    } else if (i === -1) {
+      clipQueue.push(file);
+    }
+    pumpClips();
+    return job;
+  }
+
+  function pumpClips() {
+    while (clipRunning < CLIP_JOBS_MAX && clipQueue.length) {
+      var file = clipQueue.shift();
+      var job = clipJobs[file];
+      if (!job || job.started || job.done || job.failed) continue;
+      job.started = true;
+      clipRunning += 1;
+      startClipJob(job);
+    }
+  }
+
+  function finishClip(job, ok) {
+    if (!ok) job.failed = true;
+    clipRunning = Math.max(0, clipRunning - 1);
+    var cbs = job.cbs; job.cbs = [];
+    cbs.forEach(function (cb) { try { cb(ok ? job.objectUrl : null); } catch (e) {} });
+    pumpClips();
+  }
+
+  function startClipJob(job) {
+    var parts = new Array(CLIP_RANGES.length);
+    var pending = CLIP_RANGES.length;
+    var finished = false;
+    var whole = null;
+
+    function settle(ok, idx, bytes) {
+      if (finished) return;
+      if (!ok) { finished = true; finishClip(job, false); return; }
+      if (idx >= 0 && bytes && bytes.byteLength) parts[idx] = bytes;
+      pending -= 1;
+      if (pending > 0) return;
+      finished = true;
+      var blobs = [];
+      if (whole) blobs.push(whole);
+      else {
+        for (var i = 0; i < parts.length; i++) if (parts[i] && parts[i].byteLength) blobs.push(parts[i]);
+      }
+      var total = 0;
+      for (var j = 0; j < blobs.length; j++) total += blobs[j].byteLength;
+      if (!total) { finishClip(job, false); return; }
+      try {
+        job.objectUrl = URL.createObjectURL(new Blob(blobs, { type: 'audio/mp4' }));
+      } catch (e) { finishClip(job, false); return; }
+      // 整段都下完再标记完成，避免竞态
+      job.done = true;
+      clipRunning = Math.max(0, clipRunning - 1);
+      var cbs = job.cbs; job.cbs = [];
+      cbs.forEach(function (cb) { try { cb(job.objectUrl); } catch (e) {} });
+      pumpClips();
+    }
+
+    CLIP_RANGES.forEach(function (rg, i) {
+      fetch(audioUrl(job.file), { headers: { Range: 'bytes=' + rg[0] + '-' + rg[1] } })
+        .then(function (r) {
+          if (r.status === 206) return r.arrayBuffer().then(function (b) { settle(true, i, new Uint8Array(b)); });
+          if (r.status === 200) return r.arrayBuffer().then(function (b) { whole = new Uint8Array(b); settle(true, -1, null); });
+          if (r.status === 416) return settle(true, -1, null);   // 文件比预期短：该区间没有内容
+          throw new Error('http ' + r.status);
+        })
+        .catch(function () { settle(false); });
+    });
   }
 
   function fmtTime(sec) {
@@ -222,7 +332,9 @@
   function preloadNext() {
     for (var i = 1; i <= 2; i++) {
       var s = state.queue[state.idx + i];
-      if (!s || preloadMap[s.file]) continue;
+      if (!s) continue;
+      if (CLIP_CAN) { prepareClip(s.file, false); continue; }
+      if (preloadMap[s.file]) continue;
       var a = new Audio();
       a.preload = 'auto';
       a.src = audioUrl(s.file);
@@ -264,11 +376,35 @@
 
     // 播放
     audio.pause();
-    audio.src = audioUrl(song.file);
     try { audio.currentTime = 0; } catch (e) {}
-    var p = audio.play();
-    if (p && p.catch) {
-      p.catch(function () { /* 自动播放被拦时，等玩家点圆盘 */ });
+    if (CLIP_CAN) {
+      // 避免 <audio> 单连接去连 GitHub Pages；等分片下载完（通常 1 秒内）再播放
+      audio.removeAttribute('src');
+      try { audio.load(); } catch (e) {}
+      prepareClip(song.file, true, function (url) {
+        if (!state.q || state.q !== q || state.screen !== 'game') return;
+        if (!url) {
+          // 分片失败：退回直连
+          audio.src = audioUrl(song.file);
+          try { audio.currentTime = 0; } catch (e) {}
+          var pf = audio.play();
+          if (pf && pf.catch) pf.catch(function () {});
+          return;
+        }
+        audio.src = url;
+        try { audio.currentTime = 0; } catch (e) {}
+        var p = audio.play();
+        if (p && p.catch) {
+          p.catch(function () { /* 自动播放被拦时，等玩家点圆盘 */ });
+        }
+      });
+    } else {
+      audio.src = audioUrl(song.file);
+      try { audio.currentTime = 0; } catch (e) {}
+      var p = audio.play();
+      if (p && p.catch) {
+        p.catch(function () { /* 自动播放被拦时，等玩家点圆盘 */ });
+      }
     }
 
     preloadNext();
@@ -484,7 +620,7 @@
       return;
     }
     activeResultFile = song.file;
-    audio.src = audioUrl(song.file);
+    audio.src = clipReadyUrl(song.file) || audioUrl(song.file);
     try { audio.currentTime = 0; } catch (e) {}
     var p = audio.play();
     if (p && p.catch) p.catch(function () {});
