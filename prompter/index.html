@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="提词器">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#120506">
+<title>提词器 · 高三（10）班 2027 元旦联欢会</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="prompter.css?v=1">
+</head>
+<body>
+<div id="app" data-mode="idle">
+
+  <div class="bgfx" aria-hidden="true">
+    <i class="glow g1"></i><i class="glow g2"></i><i class="grain"></i>
+  </div>
+
+  <!-- 顶栏：歌名 / 同步状态 / 快捷设置 -->
+  <header id="bar">
+    <div class="bar-song">
+      <span id="songName">提词器</span>
+      <span id="songBy"></span>
+    </div>
+    <div id="badge" class="warn"><i></i><span id="badgeText">连接中…</span></div>
+    <div class="bar-tools">
+      <button id="btnLead" class="tb" type="button" title="提前量：提词器比大屏提前多久切到下一句">提前 2 秒</button>
+      <button id="btnFont" class="tb icon" type="button" title="切换字号" aria-label="切换字号">
+        <span class="aa"><i>A</i><i>a</i></span>
+      </button>
+      <button id="btnGear" class="tb icon" type="button" title="设置" aria-label="设置">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.1"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.35a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.64 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.65 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.64a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15 4.65a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.36 9c.24.6.82 1 1.46 1.03H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- 失联提示 -->
+  <div id="alert" hidden><i></i><span id="alertText">与主站失去联系，正在重连…</span></div>
+
+  <!-- 歌词滚动区 -->
+  <main id="tpMain">
+    <div id="track"></div>
+
+    <section id="preRoll">
+      <div class="pr-kicker" id="prKicker">前奏</div>
+      <div class="pr-count" id="prCount"><span id="prNum">0</span><span class="pr-unit">秒后开唱</span></div>
+      <div class="pr-hint" id="prHint" hidden>等主站点击 ▶ 播放伴奏</div>
+      <div class="pr-preview" id="prPreview"></div>
+    </section>
+
+    <section id="idle">
+      <div class="idle-orn"><i></i><b>♪</b><i></i></div>
+      <div class="idle-kicker" id="idleKicker">提词器</div>
+      <div class="idle-title" id="idleTitle">正在连接同步服务…</div>
+      <div class="idle-sub" id="idleSub"></div>
+    </section>
+  </main>
+
+  <div id="gapNote" hidden></div>
+
+  <!-- 底部进度 -->
+  <footer id="foot">
+    <div class="prog"><i id="progFill"></i></div>
+    <div class="foot-row">
+      <span id="tCur">0:00</span>
+      <span id="lineInfo"></span>
+      <span id="tDur">0:00</span>
+    </div>
+    <div id="soloBar" hidden>
+      <button id="soloRestart" type="button">↺ 重播</button>
+      <button id="soloToggle" type="button">▶ 开始</button>
+      <button id="soloExit" type="button">退出独立模式</button>
+    </div>
+  </footer>
+
+  <!-- 启动遮罩（需要点一下：开启屏幕常亮 / 进入全屏） -->
+  <div id="gate">
+    <div class="gate-inner">
+      <div class="gate-kicker">高三（10）班 · 2027 元旦联欢会</div>
+      <h1>提词器</h1>
+      <p>跟着大屏的歌词自动滚动</p>
+      <div class="gate-btn">点一下屏幕开始</div>
+      <ul class="gate-tips">
+        <li>建议横屏放置 · 亮度调高</li>
+        <li>播放时点屏幕可显示 / 隐藏顶栏</li>
+        <li>可「添加到主屏幕」全屏使用</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 设置面板 -->
+  <div id="sheet" hidden>
+    <div class="sheet-card" role="dialog" aria-modal="true" aria-label="提词器设置">
+      <header class="sheet-head">
+        <h3>提词器设置</h3>
+        <button id="sheetClose" type="button" aria-label="关闭设置">×</button>
+      </header>
+      <section class="sheet-sec">
+        <h4>提前量 <small>提词器比大屏提前多久切到下一句</small></h4>
+        <div class="chips" id="leadChips">
+          <button type="button" data-lead="0">0 秒</button>
+          <button type="button" data-lead="1">1 秒</button>
+          <button type="button" data-lead="2">2 秒</button>
+          <button type="button" data-lead="3">3 秒</button>
+          <button type="button" data-lead="5">5 秒</button>
+        </div>
+      </section>
+      <section class="sheet-sec">
+        <h4>字号 <small>坐得远也能看清</small></h4>
+        <div class="chips" id="fontChips">
+          <button type="button" data-fs="1">标准</button>
+          <button type="button" data-fs="1.15">大</button>
+          <button type="button" data-fs="1.3">特大</button>
+        </div>
+      </section>
+      <section class="sheet-sec sheet-cols">
+        <div><h4>同步状态</h4><p id="sheetSync">—</p></div>
+        <div><h4>房间号</h4><p><code id="sheetRoom"></code></p></div>
+      </section>
+      <section class="sheet-sec">
+        <h4>备用 · 独立模式 <small>不联网也能用：本机手动选歌、手动开始 / 暂停</small></h4>
+        <div class="chips" id="soloSongs"></div>
+      </section>
+      <p class="sheet-tip" id="wakeTip"></p>
+    </div>
+  </div>
+
+  <div id="toast" hidden></div>
+</div>
+<script src="../lyrics.js"></script>
+<script src="../prompter-mqtt.js?v=1"></script>
+<script src="prompter.js?v=1"></script>
+</body>
+</html>

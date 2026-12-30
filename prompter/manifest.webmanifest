@@ -1,0 +1,13 @@
+{
+  "name": "元旦联欢会 · 提词器",
+  "short_name": "提词器",
+  "description": "跟随主站歌词自动滚动的 iPad 提词器",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#120506",
+  "theme_color": "#120506",
+  "icons": [
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}
