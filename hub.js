@@ -131,6 +131,7 @@
   const AUDIO_CACHE = 'gala-audio-v1';   // 替换 mp3 文件后把这个名字改一下（如 v2）即可刷新浏览器缓存
   const CACHE_ENABLED = CAN_CHUNK && typeof caches !== 'undefined' && window.isSecureContext;
   const SONG_JOBS = {};
+  let prefetchPaused = false;   // 进入嵌入小游戏时暂停后台伴奏下载，把带宽让给游戏音频
   let currentSongFile = null;
   let activePlayer = null;
   let defaultSongFile = null;
@@ -333,13 +334,14 @@
         removeReq(job, rec);
         if (job.done || job.failed) return;
         job.inflight[idx] = false;
+        if (prefetchPaused) return;   // 游戏进行中：先不重试，退出游戏后 resume 再继续
         dispatchChunk(job, idx, tried, round);
         pump();
       });
   }
 
   function pump() {
-    if (!CAN_CHUNK) return;
+    if (!CAN_CHUNK || prefetchPaused) return;
     const activeKey = currentSongFile || defaultSongFile;
     const active = activeKey && SONG_JOBS[activeKey] ? SONG_JOBS[activeKey] : null;
     if (active && active.chunks && !active.done && !active.failed) {
@@ -365,6 +367,22 @@
         budget -= 1;
       }
     });
+  }
+
+  function pauseSongPrefetch() {
+    prefetchPaused = true;
+    Object.keys(SONG_JOBS).forEach(function (k) {
+      const j = SONG_JOBS[k];
+      (j.reqs || []).slice().forEach(function (rec) {
+        if (rec.idx >= 0) { try { rec.ctrl.abort(); } catch (e) {} }
+      });
+    });
+  }
+
+  function resumeSongPrefetch() {
+    if (!prefetchPaused) return;
+    prefetchPaused = false;
+    pump();
   }
 
   function rebalance() {
@@ -796,6 +814,7 @@
     const layer = slide.querySelector('.game-layer');
     const frame = layer.querySelector('.game-frame');
     pauseAllAudio(true);
+    pauseSongPrefetch();
     if (!frame.dataset.loaded) {
       warmFrame(layer, frame);
     } else if (layer.classList.contains('ready')) {
@@ -824,6 +843,7 @@
     stage.classList.remove('game-mode');
     gameName = null;
     gameSlide = null;
+    resumeSongPrefetch();
   }
 
   // 页面空闲后在后台预加载两个小游戏（字库、示例照片、曲库页面），轮到环节时秒进
