@@ -79,12 +79,12 @@ window.SONGS = [
  },
  {
   "id": "s010",
-  "title": "手写的从前",
-  "artist": "周杰伦",
-  "year": "2014",
+  "title": "海阔天空",
+  "artist": "Beyond",
+  "year": "1993",
   "file": "audio/s010.m4a",
   "aliases": [
-   "手寫的從前"
+   "海闊天空"
   ]
  },
  {
@@ -135,12 +135,12 @@ window.SONGS = [
  },
  {
   "id": "s016",
-  "title": "关键词",
-  "artist": "林俊杰",
-  "year": "2015",
+  "title": "后来",
+  "artist": "刘若英",
+  "year": "2000",
   "file": "audio/s016.m4a",
   "aliases": [
-   "關鍵詞"
+   "後來"
   ]
  },
  {
@@ -412,11 +412,13 @@ window.SONGS = [
  },
  {
   "id": "s046",
-  "title": "平凡的一天",
-  "artist": "毛不易",
-  "year": "2018",
+  "title": "童话",
+  "artist": "光良",
+  "year": "2005",
   "file": "audio/s046.m4a",
-  "aliases": []
+  "aliases": [
+   "童話"
+  ]
  },
  {
   "id": "s047",
@@ -476,12 +478,12 @@ window.SONGS = [
  },
  {
   "id": "s053",
-  "title": "万有引力",
-  "artist": "汪苏泷",
+  "title": "有点甜",
+  "artist": "汪苏泷 / BY2",
   "year": "2012",
   "file": "audio/s053.m4a",
   "aliases": [
-   "萬有引力"
+   "有點甜"
   ]
  },
  {
@@ -524,11 +526,13 @@ window.SONGS = [
  },
  {
   "id": "s058",
-  "title": "寂寞寂寞就好",
-  "artist": "田馥甄",
-  "year": "2010",
+  "title": "最炫民族风",
+  "artist": "凤凰传奇",
+  "year": "2009",
   "file": "audio/s058.m4a",
-  "aliases": []
+  "aliases": [
+   "最炫民族風"
+  ]
  },
  {
   "id": "s059",
@@ -590,12 +594,12 @@ window.SONGS = [
  },
  {
   "id": "s065",
-  "title": "残酷月光",
-  "artist": "林宥嘉",
-  "year": "2008",
+  "title": "给你一瓶魔法药水",
+  "artist": "告五人",
+  "year": "2022",
   "file": "audio/s065.m4a",
   "aliases": [
-   "殘酷月光"
+   "給你一瓶魔法藥水"
   ]
  },
  {
@@ -615,14 +619,6 @@ window.SONGS = [
   "aliases": [
    "那些花兒"
   ]
- },
- {
-  "id": "s068",
-  "title": "成都",
-  "artist": "赵雷",
-  "year": "2016",
-  "file": "audio/s068.m4a",
-  "aliases": []
  },
  {
   "id": "s069",
@@ -830,13 +826,11 @@ window.SONGS = [
  },
  {
   "id": "s091",
-  "title": "达尔文",
-  "artist": "蔡健雅",
-  "year": "2007",
+  "title": "朋友",
+  "artist": "周华健",
+  "year": "1997",
   "file": "audio/s091.m4a",
-  "aliases": [
-   "達爾文"
-  ]
+  "aliases": []
  },
  {
   "id": "s092",
@@ -861,13 +855,11 @@ window.SONGS = [
  },
  {
   "id": "s094",
-  "title": "小镇姑娘",
-  "artist": "陶喆",
-  "year": "1999",
+  "title": "老男孩",
+  "artist": "筷子兄弟",
+  "year": "2010",
   "file": "audio/s094.m4a",
-  "aliases": [
-   "小鎮姑娘"
-  ]
+  "aliases": []
  },
  {
   "id": "s095",
