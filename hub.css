@@ -507,3 +507,39 @@ button { font-family: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .float-tag, .spark { animation: none; }
 }
+
+/* ============ 滚动歌词 ============ */
+.song-top { display: flex; align-items: center; justify-content: space-between; width: 100%; max-width: 590px; gap: 12px; }
+.lyric-toggle {
+  display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px;
+  border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 255, 255, .82);
+  color: var(--ink-2); font-size: 14px; font-weight: 700; letter-spacing: .06em; cursor: pointer;
+  transition: .18s ease; flex: 0 0 auto;
+}
+.lyric-toggle:hover { border-color: var(--mint); color: var(--mint-deep); background: #fff; }
+.lyric-toggle[aria-pressed="true"] { background: var(--mint-deep); border-color: transparent; color: #fff; box-shadow: 0 10px 20px -14px rgba(63, 142, 116, .8); }
+.lyric-toggle:active { transform: scale(.96); }
+.lyrics {
+  position: relative; margin-top: 12px; width: 100%; max-width: 590px; height: 160px;
+  border-radius: 20px; overflow: hidden;
+  background: rgba(255, 255, 255, .84); border: 1px solid rgba(232, 228, 216, .9);
+  box-shadow: 0 22px 40px -30px rgba(35, 51, 44, .45);
+}
+.lyrics::before, .lyrics::after {
+  content: ""; position: absolute; left: 0; right: 0; height: 44px; z-index: 2; pointer-events: none;
+}
+.lyrics::before { top: 0; background: linear-gradient(rgba(255, 255, 255, .96), rgba(255, 255, 255, 0)); }
+.lyrics::after { bottom: 0; background: linear-gradient(rgba(255, 255, 255, 0), rgba(255, 255, 255, .96)); }
+.lyrics-view { position: absolute; inset: 0; overflow: hidden; }
+.lyrics-track {
+  position: absolute; left: 0; right: 0; top: 0; padding: 0 26px;
+  transition: transform .55s cubic-bezier(.22, .8, .26, 1); will-change: transform;
+}
+.lyr {
+  padding: 7px 0; text-align: center; font-size: 18px; line-height: 1.4; font-weight: 500;
+  color: var(--ink-3); opacity: .55; cursor: pointer;
+  transition: color .28s ease, opacity .28s ease;
+}
+.lyr.near { opacity: .82; color: var(--ink-2); }
+.lyr.current { opacity: 1; color: var(--mint-deep); font-weight: 800; font-size: 19px; letter-spacing: .02em; }
+.song.show-lyrics .player-hint { display: none; }

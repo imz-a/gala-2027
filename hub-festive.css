@@ -331,3 +331,25 @@ html.festive .dir-item[data-type="magic"] .dir-kind { background: #FBE7C6; color
 @media (prefers-reduced-motion: reduce) {
   .lantern { animation: none; }
 }
+
+/* ---------- 滚动歌词（喜庆红金） ---------- */
+html.festive .lyric-toggle {
+  background: rgba(255, 246, 232, .14);
+  border-color: rgba(255, 214, 140, .45);
+  color: #FFE6BC;
+}
+html.festive .lyric-toggle:hover { background: rgba(255, 246, 232, .24); color: #FFF6E6; border-color: rgba(255, 214, 140, .7); }
+html.festive .lyric-toggle[aria-pressed="true"] {
+  background: linear-gradient(180deg, #FFDF9C, #EFB754);
+  border-color: transparent; color: #7A1218;
+  box-shadow: 0 10px 20px -14px rgba(40, 3, 6, .8);
+}
+html.festive .lyrics {
+  background: #FFF8EC; border-color: #EFD8AE;
+  box-shadow: 0 22px 40px -26px rgba(44, 4, 8, .65), inset 0 1px 0 rgba(255, 255, 255, .8);
+}
+html.festive .lyrics::before { background: linear-gradient(#FFF8EC, rgba(255, 248, 236, 0)); }
+html.festive .lyrics::after { background: linear-gradient(rgba(255, 248, 236, 0), #FFF8EC); }
+html.festive .lyr { color: #B08570; }
+html.festive .lyr.near { color: #8A4A38; opacity: .85; }
+html.festive .lyr.current { color: #B01C26; }
