@@ -183,7 +183,7 @@
     const n = lib.length;
     const slots = n >= 3 ? [lib[0], lib[1], lib[2]] : n === 2 ? [null, lib[0], lib[1]] : n === 1 ? [null, lib[0], null] : [null, null, null];
     const allDemo = isAllDemo(lib);
-    const flagText = allDemo ? '示例萌娃 · AI 生成示意照' : n ? '本机素材 · 仅保存在这台电脑' : '素材库待补充';
+    const flagText = allDemo ? '全班童年照 · 已就位' : n ? '本机素材 · 仅保存在这台电脑' : '素材库待补充';
     const sealBig = n ? `${n} 位` : '就等';
     const sealSmall = n ? '神秘萌娃' : '你来填啦';
 
@@ -215,10 +215,10 @@
 
     let note;
     if (n === 0) note = '素材库还是空的。先点“管理素材”添加几位同学，再回来开局。';
-    else if (mode === 'party') note = '主持人控场：先亮出童年照，再一条条翻线索，最后由你点击揭晓答案。';
+    else if (mode === 'party') note = allDemo ? '主持人控场：亮出童年照，大家自由抢答，最后由你点击揭晓答案。' : '主持人控场：先亮出童年照，再一条条翻线索，最后由你点击揭晓答案。';
     else note = `四选一挑战：每题从 4 个名字里选出正确答案，答对得 100 分${timer > 0 ? '，手快还有最多 50 分速度加成' : '。'}`;
 
-    const titleTag = allDemo ? 'DEMO 示例' : `${n} 位同学`;
+    const titleTag = allDemo ? `全班 ${n} 位` : `${n} 位同学`;
 
     els.view.innerHTML = `<section class="home" aria-labelledby="heroTitle">
       <div class="home-inner">
@@ -1078,7 +1078,7 @@
       return `<button type="button" class="lib-item${active ? ' is-active' : ''}" data-action="lib-select" data-id="${esc(record.id)}" aria-pressed="${active}">
         <span class="lib-item-thumb"><img src="${esc(record.photo)}" alt="" draggable="false"></span>
         <span class="lib-item-text">
-          <span class="lib-item-name">${esc(record.name)}${record.demo ? '<span class="demo-tag">示例</span>' : ''}</span>
+          <span class="lib-item-name">${esc(record.name)}${record.demo ? '<span class="demo-tag">内置</span>' : ''}</span>
           <span class="lib-item-meta">${esc(meta)}</span>
         </span>
       </button>`;
@@ -1157,7 +1157,7 @@
             <button type="submit" class="btn btn-primary" id="saveRecordBtn">${ICONS.check} 保存到素材库</button>
           </div>
         </div>
-        <p class="editor-tip">${isNew || record.demo ? '示例记录保存后会转为你的自定义素材。' : ''}照片会压缩到 900px 以内并清除拍摄信息，只保存在这台电脑的浏览器里，不会上传到网络。</p>
+        <p class="editor-tip">${isNew || record.demo ? '内置名单里的同学保存后会转为你的自定义素材。' : ''}照片会压缩到 900px 以内并清除拍摄信息，新增或修改的记录只保存在这台电脑的浏览器里。</p>
       </form>`;
   }
 
@@ -1165,10 +1165,10 @@
     return `<div class="lib-empty">
       <span class="lib-empty-icon">${ICONS.frame}</span>
       <h2>素材库空空的</h2>
-      <p>添加几位同学的照片，就能开始翻相册啦。真实照片只保存在这台电脑的浏览器里，不会上传到网络。</p>
+      <p>添加几位同学的照片，就能开始翻相册啦。新增或修改的同学只保存在这台电脑的浏览器里，不会上传到网络。</p>
       <div class="lib-empty-actions">
         <button type="button" class="btn btn-primary" data-action="lib-new">${ICONS.plus} 添加第一位同学</button>
-        <button type="button" class="btn btn-secondary" data-action="lib-restore">${ICONS.refresh} 恢复示例数据</button>
+        <button type="button" class="btn btn-secondary" data-action="lib-restore">${ICONS.refresh} 恢复全班名单</button>
       </div>
     </div>`;
   }
@@ -1184,13 +1184,13 @@
     els.view.innerHTML = `<section class="library" aria-labelledby="libTitle">
       <div class="lib-head">
         <div class="lib-title-wrap">
-          <h1 class="lib-title" id="libTitle">素材库 <span>${allDemo ? '当前是 8 位演示萌娃，照片由 AI 生成' : `共 ${n} 位同学`}</span></h1>
-          <p class="lib-privacy">${ICONS.lock} 真实照片只保存在这台电脑的浏览器里，不会上传；换电脑前记得先导出素材包。</p>
+          <h1 class="lib-title" id="libTitle">素材库 <span>${allDemo ? `当前是内置的全班 ${n} 位同学童年照` : `共 ${n} 位同学`}</span></h1>
+          <p class="lib-privacy">${ICONS.lock} 全班 ${n} 位同学的童年照已内置在本页面（已压缩并清除拍摄信息）；新增或修改的同学只保存在这台电脑的浏览器里。</p>
         </div>
         <div class="lib-head-actions">
           <button type="button" class="btn btn-sm btn-secondary" data-action="lib-import">${ICONS.upload} 导入素材包</button>
           <button type="button" class="btn btn-sm btn-secondary" data-action="lib-export">${ICONS.download} 导出素材包</button>
-          <button type="button" class="btn btn-sm btn-secondary" data-action="lib-restore">${ICONS.refresh} 恢复示例数据</button>
+          <button type="button" class="btn btn-sm btn-secondary" data-action="lib-restore">${ICONS.refresh} 恢复全班名单</button>
         </div>
       </div>
 
@@ -1324,10 +1324,10 @@
 
   function requestRestoreDemo() {
     openConfirm({
-      eyebrow: '恢复示例数据',
-      title: '恢复 8 位示例萌娃？',
-      body: `当前素材库里的 ${state.library.length} 位同学会被全部替换成示例素材，这个操作不能撤销。建议先导出素材包备份。`,
-      confirmText: '恢复示例数据',
+      eyebrow: '恢复全班名单',
+      title: `恢复全班 ${window.DEMO_CLASSMATES.length} 位同学？`,
+      body: `当前素材库里的 ${state.library.length} 位同学会被全部替换成内置的全班童年照名单，这个操作不能撤销。建议先导出素材包备份。`,
+      confirmText: '恢复全班名单',
       cancelText: '再想想',
       danger: true,
       onConfirm: async () => {
@@ -1341,7 +1341,7 @@
           renderLibrary();
           window.scrollTo(0, 0);
           Sound.click();
-          showToast('已恢复 8 位示例同学', 'success');
+          showToast(`已恢复全班 ${window.DEMO_CLASSMATES.length} 位同学`, 'success');
         } catch (err) {
           showToast(err.message || '恢复失败，请稍后再试', 'error');
         }
@@ -1967,6 +1967,11 @@
       state.library = await Store.loadLibrary();
     } catch (err) {
       state.library = Store.clone(window.DEMO_CLASSMATES);
+    }
+    // 旧版示例萌娃（demo-01…demo-08）若以前保存在过浏览器里，自动换成内置的全班名单
+    if (state.library.length && state.library.every((item) => /^demo-\d+$/.test(item.id))) {
+      state.library = Store.clone(window.DEMO_CLASSMATES);
+      try { await Store.saveLibrary(state.library); } catch (err) {}
     }
     render();
   }

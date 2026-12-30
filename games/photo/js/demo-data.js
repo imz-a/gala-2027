@@ -1,117 +1,36 @@
-/* 童年照相馆 · 演示素材（全部为虚构人物，照片由 AI 生成，仅作界面演示） */
+/* 童年照相馆 · 内置名单：高三（10）班 30 位同学的童年照
+   照片来自 2026-12-30 收集的问卷星表格，已压缩到 900px 以内并清除拍摄信息，存放在 assets/classmates/ */
 window.DEMO_CLASSMATES = [
-  {
-    id: 'demo-01',
-    demo: true,
-    name: '林小满',
-    age: '4',
-    photo: 'assets/demo/demo-01-xiaoman.jpg',
-    nowPhoto: '',
-    hints: [
-      '一笑就漏风，全班最早掉门牙的人。',
-      '元旦联欢会永远的气氛组，嗓门最大。',
-      '现在也是班里的开心果，人称“小太阳”。'
-    ],
-    funFact: '据说这张照片拍完，红毛衣上的小绒球就被她揪掉了一颗。'
-  },
-  {
-    id: 'demo-02',
-    demo: true,
-    name: '周予安',
-    age: '5',
-    photo: 'assets/demo/demo-02-yuan.jpg',
-    nowPhoto: '',
-    hints: [
-      '小时候戴的眼镜，比脸还大一圈。',
-      '班里公认的“技术担当”，投影仪坏了他先上。',
-      '拍照时永远站得笔直，像在拍证件照。'
-    ],
-    funFact: '那副圆眼镜其实是爷爷的老花镜，纯属拍照道具。'
-  },
-  {
-    id: 'demo-03',
-    demo: true,
-    name: '陈星野',
-    age: '4',
-    photo: 'assets/demo/demo-03-xingye.jpg',
-    nowPhoto: '',
-    hints: [
-      '这件黄雨衣是童年的战袍，下雨天最开心。',
-      '鬼点子最多，课间十分钟能想出新游戏。',
-      '看起来乖乖的，其实是个小调皮。'
-    ],
-    funFact: '拍这张照片时，他正憋着笑，准备一脚踩进水坑里。'
-  },
-  {
-    id: 'demo-04',
-    demo: true,
-    name: '苏念',
-    age: '3',
-    photo: 'assets/demo/demo-04-sunian.jpg',
-    nowPhoto: '',
-    hints: [
-      '两颗小揪揪，是妈妈扎了半小时的成果。',
-      '拍照从不笑，自带“冷面笑匠”气质。',
-      '现在也是班里的文艺担当，黑板报全靠她。'
-    ],
-    funFact: '镜头刚对准她，她就一本正经地问：“拍完了吗？”'
-  },
-  {
-    id: 'demo-05',
-    demo: true,
-    name: '顾一舟',
-    age: '5',
-    photo: 'assets/demo/demo-05-yizhou.jpg',
-    nowPhoto: '',
-    hints: [
-      '小平头配运动服，操场就是他的主场。',
-      '门牙“下岗”了，笑起来照样自信。',
-      '现在体育课跑得最快，运动会固定报名。'
-    ],
-    funFact: '他坚称少一颗门牙，吹口哨反而更响。'
-  },
-  {
-    id: 'demo-06',
-    demo: true,
-    name: '沈知夏',
-    age: '4',
-    photo: 'assets/demo/demo-06-zhixia.jpg',
-    nowPhoto: '',
-    hints: [
-      '蘑菇头配黄背心，像从年画里走出来的。',
-      '拍照时很害羞，熟了以后话最多。',
-      '现在是班里细心第一名，作业从不漏交。'
-    ],
-    funFact: '这件黄背心是妈妈织的，她穿了整整两个冬天。'
-  },
-  {
-    id: 'demo-07',
-    demo: true,
-    name: '许嘉树',
-    age: '4',
-    photo: 'assets/demo/demo-07-jiashu.jpg',
-    nowPhoto: '',
-    hints: [
-      '小西装加红领结，幼儿园里的“小教授”。',
-      '拍照表情严肃，其实心里在背课文。',
-      '现在依旧是班里的学霸担当，讲题超有耐心。'
-    ],
-    funFact: '领结是借来的，拍完照就被他拿去当蝴蝶玩了。'
-  },
-  {
-    id: 'demo-08',
-    demo: true,
-    name: '唐可心',
-    age: '5',
-    photo: 'assets/demo/demo-08-kexin.jpg',
-    nowPhoto: '',
-    hints: [
-      '大红蝴蝶结，是全班最显眼的崽。',
-      '笑起来眼睛弯成月牙，感染力满分。',
-      '现在是班里的“夸夸群群主”，最会安慰人。'
-    ],
-    funFact: '她坚持认为，蝴蝶结越大，过年越开心。'
-  }
+  { id: 'c01', demo: true, name: '傅吕承恩', age: '', photo: 'assets/classmates/c01.jpg', nowPhoto: '', hints: ['', '', ''], funFact: '' },
+  { id: 'c02', demo: true, name: '申梓昀', age: '', photo: 'assets/classmates/c02.jpg', nowPhoto: '', hints: ['', '', ''], funFact: '' },
+  { id: 'c03', demo: true, name: '李肇钧', age: '', photo: 'assets/classmates/c03.jpg', nowPhoto: '', hints: ['', '', ''], funFact: '' },
+  { id: 'c04', demo: true, name: '张义扬', age: '', photo: 'assets/classmates/c04.jpg', nowPhoto: '', hints: ['', '', ''], funFact: '' },
+  { id: 'c05', demo: true, name: '乔毅帆', age: '', photo: 'assets/classmates/c05.jpg', nowPhoto: '', hints: ['', '', ''], funFact: '' },
+  { id: 'c06', demo: true, name: '韩锐', age: '', photo: 'assets/classmates/c06.jpg', nowPhoto: '', hints: ['', '', ''], funFact: '' },
+  { id: 'c07', demo: true, name: '毛雨萱', age: '', photo: 'assets/classmates/c07.jpg', nowPhoto: '', hints: ['', '', ''], funFact: '' },
+  { id: 'c08', demo: true, name: '倪若琳', age: '', photo: 'assets/classmates/c08.jpg', nowPhoto: '', hints: ['', '', ''], funFact: '' },
+  { id: 'c09', demo: true, name: '贺子云', age: '', photo: 'assets/classmates/c09.jpg', nowPhoto: '', hints: ['', '', ''], funFact: '' },
+  { id: 'c10', demo: true, name: '黄禹承', age: '', photo: 'assets/classmates/c10.jpg', nowPhoto: '', hints: ['', '', ''], funFact: '' },
+  { id: 'c11', demo: true, name: '陶易莹', age: '', photo: 'assets/classmates/c11.jpg', nowPhoto: '', hints: ['', '', ''], funFact: '' },
+  { id: 'c12', demo: true, name: '汤舒云', age: '', photo: 'assets/classmates/c12.jpg', nowPhoto: '', hints: ['', '', ''], funFact: '' },
+  { id: 'c13', demo: true, name: '徐慕瑶', age: '', photo: 'assets/classmates/c13.jpg', nowPhoto: '', hints: ['', '', ''], funFact: '' },
+  { id: 'c14', demo: true, name: '梁骁', age: '', photo: 'assets/classmates/c14.jpg', nowPhoto: '', hints: ['', '', ''], funFact: '' },
+  { id: 'c15', demo: true, name: '黄茉涵', age: '', photo: 'assets/classmates/c15.jpg', nowPhoto: '', hints: ['', '', ''], funFact: '' },
+  { id: 'c16', demo: true, name: '杨艾霖', age: '', photo: 'assets/classmates/c16.jpg', nowPhoto: '', hints: ['', '', ''], funFact: '' },
+  { id: 'c17', demo: true, name: '王语歌', age: '', photo: 'assets/classmates/c17.jpg', nowPhoto: '', hints: ['', '', ''], funFact: '' },
+  { id: 'c18', demo: true, name: '马羽彤', age: '', photo: 'assets/classmates/c18.jpg', nowPhoto: '', hints: ['', '', ''], funFact: '' },
+  { id: 'c19', demo: true, name: '任奕安', age: '', photo: 'assets/classmates/c19.jpg', nowPhoto: '', hints: ['', '', ''], funFact: '' },
+  { id: 'c20', demo: true, name: '吴羽轩', age: '', photo: 'assets/classmates/c20.jpg', nowPhoto: '', hints: ['', '', ''], funFact: '' },
+  { id: 'c21', demo: true, name: '王诗茵', age: '', photo: 'assets/classmates/c21.jpg', nowPhoto: '', hints: ['', '', ''], funFact: '' },
+  { id: 'c22', demo: true, name: '帅清耀', age: '', photo: 'assets/classmates/c22.jpg', nowPhoto: '', hints: ['', '', ''], funFact: '' },
+  { id: 'c23', demo: true, name: '彭炜程', age: '', photo: 'assets/classmates/c23.jpg', nowPhoto: '', hints: ['', '', ''], funFact: '' },
+  { id: 'c24', demo: true, name: '杨松裕', age: '', photo: 'assets/classmates/c24.jpg', nowPhoto: '', hints: ['', '', ''], funFact: '' },
+  { id: 'c25', demo: true, name: '唐子桐', age: '', photo: 'assets/classmates/c25.jpg', nowPhoto: '', hints: ['', '', ''], funFact: '' },
+  { id: 'c26', demo: true, name: '张容韬', age: '', photo: 'assets/classmates/c26.jpg', nowPhoto: '', hints: ['', '', ''], funFact: '' },
+  { id: 'c27', demo: true, name: '廉佳辉', age: '', photo: 'assets/classmates/c27.jpg', nowPhoto: '', hints: ['', '', ''], funFact: '' },
+  { id: 'c28', demo: true, name: '王烁', age: '', photo: 'assets/classmates/c28.jpg', nowPhoto: '', hints: ['', '', ''], funFact: '' },
+  { id: 'c29', demo: true, name: '熊子寒', age: '', photo: 'assets/classmates/c29.jpg', nowPhoto: '', hints: ['', '', ''], funFact: '' },
+  { id: 'c30', demo: true, name: '孙林曦', age: '', photo: 'assets/classmates/c30.jpg', nowPhoto: '', hints: ['', '', ''], funFact: '' }
 ];
 
 window.APP_DEFAULTS = {
