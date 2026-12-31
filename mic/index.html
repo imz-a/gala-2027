@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>话筒扩音台 · 大疆麦克风 → 电脑音响</title>
-<meta name="description" content="把大疆麦克风的声音实时直通到电脑音响的超低延迟网页工具：原声直通、无音效处理，支持设备选择、音量调节与一键静音。">
+<title>话筒扩音台 · 麦克风 → 电脑音响</title>
+<meta name="description" content="把麦克风（大疆 / 蓝牙耳机 / 任意输入设备）的声音实时直通到电脑音响的超低延迟网页工具：原声直通、无音效处理，支持设备选择、音量调节与一键静音。">
 <meta name="theme-color" content="#0f090a">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23150c0d'/%3E%3Crect x='25' y='12' width='14' height='24' rx='7' fill='%23ff5a45'/%3E%3Cpath d='M18 29a14 14 0 0 0 28 0' fill='none' stroke='%23ffcf87' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M32 43v9' stroke='%23ffcf87' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
@@ -527,10 +527,10 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-hot); outlin
 <div class="wrap">
   <section class="intro">
     <div class="reveal" style="--d:.02s">
-      <p class="eyebrow">DJI MIC → 电脑音响 · 实时原声直通</p>
+      <p class="eyebrow">DJI MIC / 蓝牙麦克风 → 电脑音响 · 实时原声直通</p>
       <h1>让声音，走<em>最短</em>的路。</h1>
     </div>
-    <p class="lede reveal" style="--d:.08s">把大疆麦克风的声音实时送到电脑音响。关掉回声消除、降噪与自动增益，不加任何音效——电脑这一段的延迟，压到最低。</p>
+    <p class="lede reveal" style="--d:.08s">把大疆麦克风、蓝牙耳机或任意电脑麦克风的声音实时送到电脑音响。关掉回声消除、降噪与自动增益，不加任何音效——电脑这一段的延迟，压到最低。</p>
   </section>
 
   <main class="console-grid">
@@ -549,7 +549,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-hot); outlin
         <div class="node node-in">
           <div class="node-k"><span>输入 IN</span><i aria-hidden="true"></i></div>
           <strong id="inName">等待连接</strong>
-          <small id="inSub">大疆麦克风接收器</small>
+          <small id="inSub">大疆 / 蓝牙 / 任意麦克风</small>
         </div>
         <span class="chain-arrow" aria-hidden="true"></span>
 
@@ -603,7 +603,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-hot); outlin
           <div class="val"><strong id="statTotal">—</strong><em class="grade" id="latGrade" hidden></em></div>
         </div>
       </div>
-      <p class="stats-note" id="latNote">延迟由浏览器实时估算，不含大疆无线传输与系统驱动延迟</p>
+      <p class="stats-note" id="latNote">延迟由浏览器实时估算，不含麦克风的无线传输与系统驱动延迟</p>
     </section>
 
     <!-- ========== 调音台 ========== -->
@@ -623,6 +623,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-hot); outlin
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
         </div>
       </div>
+      <p class="out-warn" id="inWarn" hidden></p>
 
       <div class="field">
         <div class="field-head">
@@ -658,12 +659,12 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-hot); outlin
   <!-- ========== 使用指南 ========== -->
   <section class="guides reveal" style="--d:.24s" aria-label="使用指南">
     <article class="guide">
-      <div class="guide-top"><span class="guide-no">01</span><h3>接好大疆麦克风</h3></div>
-      <p>把接收器用 USB-C 数据线接到电脑（不用蓝牙配对），发射器与接收器开机对频。点「开始扩音」后，在浏览器弹窗里点「允许」。</p>
+      <div class="guide-top"><span class="guide-no">01</span><h3>接好麦克风</h3></div>
+      <p>大疆接收器用 USB-C 数据线接到电脑；蓝牙耳机 / 蓝牙麦克风在 Windows「设置 → 蓝牙和其他设备」里配对连接。点「开始扩音」后，在浏览器弹窗里点「允许」。</p>
     </article>
     <article class="guide">
       <div class="guide-top"><span class="guide-no">02</span><h3>把延迟压到最低</h3></div>
-      <p>用 Chrome / Edge 打开；输出选有线音响，尽量避开蓝牙；关掉 OBS、直播伴侣、会议软件等占用麦克风的程序。</p>
+      <p>用 Chrome / Edge 打开；输出选有线音响；关掉 OBS、直播伴侣、会议软件等占用麦克风的程序。蓝牙麦克风能用，但蓝牙传输本身会多出 100 ms 以上延迟，有大疆或 USB 麦克风时优先用它。</p>
     </article>
     <article class="guide warn">
       <div class="guide-top"><span class="guide-no">03</span><h3>防啸叫，先小声</h3></div>
@@ -689,6 +690,9 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-hot); outlin
   var STORE_KEY = 'gala_dji_mic_tool_v1';
   // 大疆麦克风在系统里常见的名字：DJI Mic 2 / DJI Mic Mini / DJI Mic 3 / Osmo / Wireless Mic ...
   var DJI_RE = /dji|大疆|osmo|mic\s*mini|mic\s*[23]|wireless\s*mic/i;
+  // 蓝牙麦克风在系统里常见的名字：蓝牙 / Bluetooth / 免提通道 Hands-Free / 常见蓝牙耳机型号
+  // Windows 上的蓝牙耳机麦克风通常叫 "Headset (XXX Hands-Free AG Audio)"，Mac 上常见 "AirPods Pro" 这类型号名
+  var BT_MIC_RE = /bluetooth|蓝牙|hands[- ]?free|handsfree|免手操作|免提|ag\s*audio|airpods|freebuds|\bbuds?\b|earphones?|earbuds?|\btws\b|wh-?1000|wf-?1000|quietcomfort|soundcore|jabra|plantronics|beats\b|edifier|漫步者|baseus|倍思|qcy|haylou|enco\b|lollipods/i;
   // 高延迟输出：蓝牙 / 无线 / 免提通话
   var BT_RE = /bluetooth|蓝牙|hands[- ]?free|airpods|buds|freebuds|wi-?fi|wireless/i;
 
@@ -702,7 +706,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-hot); outlin
     levelRow: $('levelRow'), meter: $('meter'), dbRead: $('dbRead'),
     statRate: $('statRate'), statIn: $('statIn'), statOut: $('statOut'),
     statTotal: $('statTotal'), statTotalBox: $('statTotalBox'), latGrade: $('latGrade'), latNote: $('latNote'),
-    inputSel: $('inputSel'), outputSel: $('outputSel'), inputTag: $('inputTag'), outWarn: $('outWarn'),
+    inputSel: $('inputSel'), outputSel: $('outputSel'), inputTag: $('inputTag'), inWarn: $('inWarn'), outWarn: $('outWarn'),
     gainRange: $('gainRange'), gainOut: $('gainOut'),
     stopBtn: $('stopBtn'), refreshBtn: $('refreshBtn'),
     alertBox: $('alertBox'), toast: $('toast')
@@ -723,6 +727,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-hot); outlin
   var inputDevices = [];
   var outputDevices = [];
   var labelsKnown = false;       // 未授权前 enumerateDevices 拿不到设备名称
+  var inputManual = false;       // 用户是否手动选过输入设备（手动选过就不再自动抢）
   var busySwitch = false;
 
   var ctx = null;
@@ -747,6 +752,28 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-hot); outlin
   function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
   function isDji(d) { return !!(d && DJI_RE.test(d.label || '')); }
   function isBt(d) { return !!(d && BT_RE.test(d.label || '')); }
+  // 蓝牙麦克风：名字里带 Hands-Free / 蓝牙 等标记的输入设备算蓝牙；同名的 DJI 若走的是蓝牙免提通道，同样按蓝牙处理（延迟在蓝牙这一段）
+  function isBtMic(d) { return !!(d && BT_MIC_RE.test(d.label || '')); }
+  // 输入设备优先级：大疆（USB 直连）> 蓝牙麦克风 > 其他 / 内置
+  function inputRank(d) {
+    if (!d) return -1;
+    if (isBtMic(d)) return isDji(d) ? 3 : 2;   // DJI 名字 + 蓝牙免提标记：仍是大疆设备，但同时按蓝牙提示延迟
+    if (isDji(d)) return 3;
+    return 1;
+  }
+  // 自动挑选“特意接上的”麦克风：大疆优先，其次蓝牙麦克风；普通 / 内置麦克风不抢
+  function pickPreferredInput(excludeId) {
+    var best = null, bestRank = 1;
+    for (var i = 0; i < inputDevices.length; i++) {
+      var d = inputDevices[i];
+      if (!d || d.deviceId === excludeId) continue;
+      var r = inputRank(d);
+      if (r > bestRank) { best = d; bestRank = r; }
+    }
+    return best;
+  }
+  // 大疆设备走蓝牙免提通道时：既标“大疆”，也要提示蓝牙延迟
+  function djiOverBt(d) { return !!(d && isDji(d) && isBtMic(d)); }
   function deviceName(d, kind, i) {
     if (d && d.label && d.label.trim()) return d.label.trim();
     return (kind === 'audioinput' ? '麦克风 ' : '扬声器 ') + (i + 1);
@@ -775,11 +802,12 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-hot); outlin
       if (typeof s.inputId === 'string') selectedInputId = s.inputId;
       if (typeof s.outputId === 'string') selectedOutputId = s.outputId;
       if (typeof s.gain === 'number' && isFinite(s.gain)) gainPct = clamp(Math.round(s.gain), 0, 200);
+      if (s.inputManual === true) inputManual = true;
     } catch (e) { /* 本地设置损坏就忽略 */ }
   }
   function saveSettings() {
     try {
-      localStorage.setItem(STORE_KEY, JSON.stringify({ inputId: selectedInputId, outputId: selectedOutputId, gain: gainPct }));
+      localStorage.setItem(STORE_KEY, JSON.stringify({ inputId: selectedInputId, outputId: selectedOutputId, gain: gainPct, inputManual: inputManual }));
     } catch (e) { /* 隐私模式等场景写不进去，不影响使用 */ }
   }
   function toast(msg) {
@@ -803,10 +831,10 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-hot); outlin
       return '麦克风权限被拒绝。请点地址栏左侧的锁 / 话筒图标，把「麦克风」设为允许；仍不行就去 Windows 设置 → 隐私和安全性 → 麦克风，打开桌面应用的访问权限，然后重试。';
     }
     if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
-      return '没有找到可用的麦克风。请检查大疆接收器的 USB-C 线是否插紧、接收器是否开机，以及电脑是否识别到了它。';
+      return '没有找到可用的麦克风。请检查大疆接收器的 USB-C 线是否插紧、接收器是否开机；蓝牙耳机 / 蓝牙麦克风是否已在系统里连接并被识别为输入设备；然后点「刷新设备」。';
     }
     if (name === 'NotReadableError' || name === 'TrackStartError') {
-      return '麦克风被其他程序占用了。请先关闭 DJI MIMO、OBS、直播伴侣、会议软件等，再点「开始扩音」。';
+      return '麦克风被其他程序占用了。请先关闭 DJI MIMO、OBS、直播伴侣、会议软件等；蓝牙麦克风被占用时，断开蓝牙再重新连接一次，然后点「开始扩音」。';
     }
     if (name === 'OverconstrainedError' || name === 'ConstraintNotSatisfiedError') {
       return '找不到所选的那只麦克风（可能刚被拔出）。请点「刷新设备」后重新选择，或直接选「系统默认输入」。';
@@ -872,7 +900,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-hot); outlin
 
   function renderDeviceSelects() {
     fillSelect(els.inputSel, inputDevices, 'audioinput', selectedInputId,
-      labelsKnown ? '系统默认输入' : '默认输入 · 授权后识别大疆');
+      labelsKnown ? '系统默认输入' : '默认输入 · 授权后识别大疆 / 蓝牙');
     fillSelect(els.outputSel, outputDevices, 'audiooutput', selectedOutputId,
       labelsKnown ? '系统默认输出' : '默认输出 · 授权后显示音响');
     els.outputSel.disabled = state === 'starting' || busySwitch || !sinkSupported;
@@ -880,11 +908,16 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-hot); outlin
 
   async function refreshDevices(opts) {
     await loadDevices();
-    // 空闲时如果还没选过输入设备，优先选 djI 设备，这样页面一打开名字就对上
-    if (opts && opts.autoPick && state === 'idle' && !selectedInputId) {
-      var dji = null;
-      for (var i = 0; i < inputDevices.length; i++) { if (isDji(inputDevices[i])) { dji = inputDevices[i]; break; } }
-      if (dji) { selectedInputId = dji.deviceId; saveSettings(); }
+    // 空闲时：只要没手动挑过输入，就自动选“特意接上的”麦克风（大疆优先，其次蓝牙）；
+    // 已经选着同等级或更好的（比如正在用大疆，又连了个蓝牙耳机）就不打扰
+    if (opts && opts.autoPick && state === 'idle' && !inputManual) {
+      var best = pickPreferredInput();
+      var prev = deviceById(inputDevices, selectedInputId);
+      if (best && best.deviceId !== selectedInputId && inputRank(best) > inputRank(prev)) {
+        selectedInputId = best.deviceId;
+        saveSettings();
+        toast('已自动识别' + (djiOverBt(best) ? '大疆麦克风（蓝牙通道）：' : isDji(best) ? '大疆麦克风：' : isBtMic(best) ? '蓝牙麦克风：' : '麦克风：') + deviceName(best, 'audioinput', 0));
+      }
     }
     renderDeviceSelects();
     render();
@@ -921,7 +954,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-hot); outlin
       state = 'idle';
       renderDeviceSelects();
       render();
-      showAlert('麦克风连接断开了（大疆接收器可能被拔出、没电或进入了休眠）。重新接好后点「开始扩音」即可恢复。');
+      showAlert('麦克风连接断开了（大疆接收器或蓝牙麦克风可能被拔出、没电、休眠，或蓝牙断连）。重新接好后点「开始扩音」即可恢复。');
     });
   }
 
@@ -1003,20 +1036,20 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-hot); outlin
       var usedId = activeIdOf(s);
       var saved = deviceById(inputDevices, selectedInputId);
       var target = null;
-      if (!firstId) {
+      if (!firstId && !inputManual) {
         if (saved && saved.deviceId !== usedId) {
           target = saved;                       // 首次授权：套用上次记住的麦克风
-        } else if (!selectedInputId) {
-          var dji = null;
-          for (var i = 0; i < inputDevices.length; i++) { if (isDji(inputDevices[i])) { dji = inputDevices[i]; break; } }
-          if (dji && dji.deviceId !== usedId) target = dji; // 没记住过：优先挑大疆
+        } else {
+          // 没记住过（或记住的正是默认那只）：大疆优先，其次蓝牙麦克风
+          var better = pickPreferredInput(usedId);
+          if (better && inputRank(better) > inputRank(saved || deviceById(inputDevices, usedId))) target = better;
         }
       }
       if (target) {
         var s2 = await openStream(target.deviceId);
         stopStream(s);
         s = s2;
-        toast((isDji(target) ? '已自动识别大疆麦克风：' : '已切换到：') + deviceName(target, 'audioinput', 0));
+        toast('已自动识别' + (djiOverBt(target) ? '大疆麦克风（蓝牙通道）：' : isDji(target) ? '大疆麦克风：' : isBtMic(target) ? '蓝牙麦克风：' : '麦克风：') + deviceName(target, 'audioinput', 0));
       }
 
       stream = s;
@@ -1112,6 +1145,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-hot); outlin
      运行时切换设备（不打断扩音）
      ============================================================ */
   async function changeInput(id) {
+    inputManual = true;                       // 这是用户自己挑的，之后不再被自动识别顶掉
     if (state !== 'running') {
       selectedInputId = deviceById(inputDevices, id) ? id : '';
       saveSettings();
@@ -1144,7 +1178,11 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-hot); outlin
       applyGain(0.02);
       saveSettings();
       var nm = deviceById(inputDevices, actualId) || deviceById(inputDevices, id);
-      toast((nm && isDji(nm) ? '大疆麦克风已接入：' : '输入已切换：') + (nm ? deviceName(nm, 'audioinput', 0) : '系统默认输入'));
+      var tst = '';
+      if (nm && isDji(nm)) tst = djiOverBt(nm) ? '大疆麦克风（蓝牙通道）已接入：' : '大疆麦克风已接入：';
+      else if (nm && isBtMic(nm)) tst = '蓝牙麦克风已接入：';
+      else tst = '输入已切换：';
+      toast(tst + (nm ? deviceName(nm, 'audioinput', 0) : '系统默认输入'));
     } catch (err) {
       if (next) stopStream(next);
       selectedInputId = prev;
@@ -1197,13 +1235,14 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-hot); outlin
     els.statTotal.textContent = '—';
     els.latGrade.hidden = true;
     els.statTotalBox.removeAttribute('data-tone');
-    els.latNote.textContent = '延迟由浏览器实时估算，不含大疆无线传输与系统驱动延迟';
+    els.latNote.textContent = '延迟由浏览器实时估算，不含麦克风的无线传输与系统驱动延迟';
     els.latNote.classList.remove('warn');
   }
 
-  function applyGrade(total, btOut) {
+  function applyGrade(total, btOut, btIn) {
     var tone, label;
     if (btOut) { tone = 'warn'; label = '蓝牙偏高'; }
+    else if (btIn) { tone = 'warn'; label = '蓝牙偏高'; }
     else if (total > 90) { tone = 'warn'; label = '偏高'; }
     else if (total > 50) { tone = 'mid'; label = '可用'; }
     else if (total > 25) { tone = 'good'; label = '很低'; }
@@ -1239,12 +1278,18 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-hot); outlin
 
     var outDev = deviceById(outputDevices, selectedOutputId);
     var btOut = isBt(outDev);
-    applyGrade(total, btOut);
+    // 正在用的输入是不是走蓝牙（蓝牙耳机 / 蓝牙麦克风，或走蓝牙通道的大疆）
+    var inDev = deviceById(inputDevices, activeIdOf(stream));
+    var btIn = !!(inDev && isBtMic(inDev));
+    applyGrade(total, btOut, btIn);
     if (btOut) {
       els.latNote.textContent = '当前为蓝牙 / 无线输出，实际延迟通常会高出很多';
       els.latNote.classList.add('warn');
+    } else if (btIn) {
+      els.latNote.textContent = '蓝牙麦克风本身还有 100 ms 以上的蓝牙传输延迟，且声音可能被压到 16 kHz';
+      els.latNote.classList.add('warn');
     } else {
-      els.latNote.textContent = '延迟由浏览器实时估算，不含大疆无线传输与系统驱动延迟';
+      els.latNote.textContent = '延迟由浏览器实时估算，不含麦克风的无线传输与系统驱动延迟';
       els.latNote.classList.remove('warn');
     }
   }
@@ -1433,20 +1478,21 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-hot); outlin
       var tr = activeTrack();
       var nm = d ? deviceName(d, 'audioinput', 0) : ((tr && tr.label) || '麦克风');
       var sub = '实时输入中';
-      if (d && isDji(d)) sub = '已识别大疆麦克风';
+      if (d && isDji(d)) sub = isBtMic(d) ? '大疆麦克风 · 走蓝牙通道，延迟偏高' : '已识别大疆麦克风';
+      else if (d && isBtMic(d)) sub = '蓝牙麦克风 · 延迟偏高';
       else if (d) sub = '其他输入设备 · 可手动切换';
-      return { name: nm, sub: sub, dji: !!(d && isDji(d)) };
+      return { name: nm, sub: sub };
     }
     var saved = deviceById(inputDevices, selectedInputId);
     if (saved) {
       return {
         name: deviceName(saved, 'audioinput', 0),
-        sub: isDji(saved) ? '大疆麦克风 · 等待开始' : '等待开始',
-        dji: isDji(saved)
+        sub: isDji(saved) ? (isBtMic(saved) ? '大疆麦克风 · 蓝牙通道 · 等待开始' : '大疆麦克风 · 等待开始')
+          : isBtMic(saved) ? '蓝牙麦克风 · 等待开始' : '等待开始'
       };
     }
-    if (state === 'starting') return { name: '正在连接…', sub: '请在弹窗中允许使用麦克风', dji: false };
-    return { name: '等待连接', sub: '大疆麦克风接收器', dji: false };
+    if (state === 'starting') return { name: '正在连接…', sub: '请在弹窗中允许使用麦克风' };
+    return { name: '等待连接', sub: '大疆 / 蓝牙 / 任意麦克风' };
   }
 
   function currentOutputInfo() {
@@ -1474,35 +1520,52 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-hot); outlin
   }
 
   function renderNotices() {
-    // 输入设备是否认出大疆
+    // 当前输入设备：扩音中用实际在采集的那只，空闲时用下拉里选中的那只
+    var curIn = state === 'running' ? deviceById(inputDevices, activeIdOf(stream)) : deviceById(inputDevices, selectedInputId);
+    var outDev = deviceById(outputDevices, selectedOutputId);
+
+    // 输入标签：已识别大疆 / 蓝牙麦克风 / 其他
     if (state === 'running') {
-      var id = activeIdOf(stream);
-      var d = deviceById(inputDevices, id);
-      if (d && isDji(d)) {
-        els.inputTag.hidden = false;
-        els.inputTag.textContent = '已识别大疆';
-        els.inputTag.dataset.tone = 'good';
+      els.inputTag.hidden = false;
+      if (curIn && isDji(curIn)) {
+        if (isBtMic(curIn)) { els.inputTag.textContent = '大疆 · 蓝牙通道'; els.inputTag.dataset.tone = 'warn'; }
+        else { els.inputTag.textContent = '已识别大疆'; els.inputTag.dataset.tone = 'good'; }
+      } else if (curIn && isBtMic(curIn)) {
+        els.inputTag.textContent = '蓝牙麦克风';
+        els.inputTag.dataset.tone = 'warn';
       } else {
-        els.inputTag.hidden = false;
-        els.inputTag.textContent = d ? '其他麦克风 · 可手动切换' : '系统默认输入';
+        els.inputTag.textContent = curIn ? '其他麦克风 · 可手动切换' : '系统默认输入';
         els.inputTag.dataset.tone = 'plain';
       }
-    } else if (state === 'idle') {
-      var saved = deviceById(inputDevices, selectedInputId);
-      if (saved && isDji(saved)) {
-        els.inputTag.hidden = false;
-        els.inputTag.textContent = '已识别大疆';
-        els.inputTag.dataset.tone = 'good';
+    } else if (state === 'idle' && curIn && (isDji(curIn) || isBtMic(curIn))) {
+      els.inputTag.hidden = false;
+      if (isDji(curIn)) {
+        els.inputTag.textContent = isBtMic(curIn) ? '大疆 · 蓝牙通道' : '已识别大疆';
+        els.inputTag.dataset.tone = isBtMic(curIn) ? 'warn' : 'good';
       } else {
-        els.inputTag.hidden = true;
+        els.inputTag.textContent = '蓝牙麦克风';
+        els.inputTag.dataset.tone = 'warn';
       }
     } else {
       els.inputTag.hidden = true;
     }
 
+    // 输入提示：蓝牙麦克风走的是蓝牙免提通道，延迟和音质都受蓝牙限制
+    var inBt = !!(curIn && isBtMic(curIn));
+    var inMsg = '';
+    if (inBt && outDev && isBt(outDev)) {
+      inMsg = '输入、输出都选了蓝牙设备：延迟会叠加，还可能互相抢占蓝牙通话通道导致没声音。请把输出换成有线音响。';
+    } else if (inBt && isDji(curIn)) {
+      inMsg = '这只大疆麦克风走的是蓝牙通道：蓝牙传输本身会多出 100 ms 以上延迟，音质也可能被压低；能换 USB-C 线直连时优先用线。';
+    } else if (inBt) {
+      inMsg = '蓝牙麦克风可以正常扩音，但蓝牙传输本身会多出 100 ms 以上延迟，声音也可能被压到 16 kHz；有大疆或 USB 麦克风时优先用有线。';
+    }
+    els.inWarn.hidden = !inMsg;
+    els.inWarn.textContent = inMsg;
+    els.inWarn.dataset.tone = 'warn';
+
     // 输出提示：蓝牙高延迟 / 浏览器不支持切换输出
     var msg = '', tone = 'warn';
-    var outDev = deviceById(outputDevices, selectedOutputId);
     if (!sinkSupported) {
       tone = 'info';
       msg = '当前浏览器不支持在网页里切换输出设备，请把系统默认播放设备设为音响（推荐用 Chrome / Edge）。';
@@ -1571,7 +1634,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-hot); outlin
 
     document.title = running
       ? (mutedNow ? '已静音 · 话筒扩音台' : '● 扩音中 · 话筒扩音台')
-      : startingNow ? '连接中… · 话筒扩音台' : '话筒扩音台 · 大疆麦克风 → 电脑音响';
+      : startingNow ? '连接中… · 话筒扩音台' : '话筒扩音台 · 麦克风 → 电脑音响';
   }
 
   /* ============================================================
